@@ -1,9 +1,9 @@
 package dev.kostya.diamondtips;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
-
-import org.jspecify.annotations.Nullable;
+import java.util.List;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -16,16 +16,25 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Плашка «TIPPED» сверху экрана, как в Dota 2. Типы показываются по очереди. */
+/**
+ * Плашки «TIPPED» справа, как в Dota 2. Несколько типов видны одновременно стопкой:
+ * новый появляется сверху со вспышкой, старые съезжают вниз и тускнеют, пока не уйдут.
+ */
 public final class TipPopup {
+	/** Как в Dota 2: тип всегда на 50. */
+	public static final int AMOUNT = 50;
+
 	private static final int WIDTH = 214;
 	private static final int HEIGHT = 58;
 	private static final int HEAD = 32;
+	private static final int GAP = 5;
 
-	private static final long SHOW_MS = 4500;
+	private static final long SHOW_MS = 5000;
 	private static final long SLIDE_IN_MS = 250;
 	private static final long SLIDE_OUT_MS = 350;
-	private static final int MAX_QUEUE = 10;
+	private static final long FLASH_MS = 400;
+	private static final int MAX_VISIBLE = 4;
+	private static final int MAX_WAITING = 10;
 
 	private static final int COLOR_EDGE = 0xFF07090C;
 	private static final int COLOR_PANEL = 0xF0161B22;
@@ -38,15 +47,24 @@ public final class TipPopup {
 
 	private static final ItemStack DIAMOND = new ItemStack(Items.DIAMOND);
 
-	private static final Deque<Tip> QUEUE = new ArrayDeque<>();
-	private static @Nullable Tip current;
-	private static long startedAt;
-
-	/** Как в Dota 2: тип всегда на 50. */
-	public static final int AMOUNT = 50;
-
 	public record Tip(String sender, String target) {
 	}
+
+	private static final class Shown {
+		final Tip tip;
+		final long startedAt;
+		float y = Float.NaN;
+
+		Shown(Tip tip, long startedAt) {
+			this.tip = tip;
+			this.startedAt = startedAt;
+		}
+	}
+
+	private static final Deque<Tip> WAITING = new ArrayDeque<>();
+	/** Индекс 0 — самая свежая плашка, она сверху. */
+	private static final List<Shown> SHOWN = new ArrayList<>();
+	private static long lastFrameNanos = 0;
 
 	private TipPopup() {
 	}
@@ -61,70 +79,93 @@ public final class TipPopup {
 	}
 
 	public static void push(Tip tip) {
-		if (QUEUE.size() >= MAX_QUEUE) {
-			QUEUE.pollFirst();
+		if (WAITING.size() >= MAX_WAITING) {
+			WAITING.pollFirst();
 		}
-		QUEUE.addLast(tip);
+		WAITING.addLast(tip);
 	}
 
 	public static void clear() {
-		QUEUE.clear();
-		current = null;
+		WAITING.clear();
+		SHOWN.clear();
 	}
 
 	public static void extract(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
 		long now = System.currentTimeMillis();
+		long nanos = System.nanoTime();
+		float dt = lastFrameNanos == 0 ? 0.0F : Math.min(0.1F, (nanos - lastFrameNanos) / 1.0E9F);
+		lastFrameNanos = nanos;
 
-		if (current != null && now - startedAt > SHOW_MS) {
-			current = null;
-		}
-		if (current == null) {
-			current = QUEUE.pollFirst();
-			if (current == null) {
-				return;
-			}
-			startedAt = now;
+		SHOWN.removeIf(s -> now - s.startedAt > SHOW_MS);
+
+		int top = Math.max(6, graphics.guiHeight() / 4 - HEIGHT / 2);
+		int fit = Math.max(1, (graphics.guiHeight() - top - 6) / (HEIGHT + GAP));
+		int maxVisible = Math.min(MAX_VISIBLE, fit);
+
+		// Новые типы встают сверху, пока есть место
+		while (!WAITING.isEmpty() && SHOWN.size() < maxVisible) {
+			SHOWN.add(0, new Shown(WAITING.pollFirst(), now));
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.3F, 1.0F));
 		}
-
-		long t = now - startedAt;
-		float shown;
-		if (t < SLIDE_IN_MS) {
-			shown = easeOut(t / (float) SLIDE_IN_MS);
-		} else if (t > SHOW_MS - SLIDE_OUT_MS) {
-			shown = easeOut((SHOW_MS - t) / (float) SLIDE_OUT_MS);
-		} else {
-			shown = 1.0F;
+		if (SHOWN.isEmpty()) {
+			return;
 		}
 
-		// Справа, на трети высоты экрана; выезжает из-за правого края
 		int restX = graphics.guiWidth() - WIDTH - 8;
-		int x = restX + Math.round((WIDTH + 16) * (1.0F - shown));
-		int y = graphics.guiHeight() / 3 - HEIGHT / 2;
-		draw(graphics, current, x, y);
+		// Рисуем снизу вверх, чтобы свежая плашка была поверх
+		for (int i = SHOWN.size() - 1; i >= 0; i--) {
+			Shown s = SHOWN.get(i);
+			float targetY = top + i * (HEIGHT + GAP);
+			if (Float.isNaN(s.y)) {
+				s.y = targetY;
+			} else {
+				s.y += (targetY - s.y) * Math.min(1.0F, dt * 12.0F);
+			}
+
+			long t = now - s.startedAt;
+			float shown;
+			if (t < SLIDE_IN_MS) {
+				shown = easeOut(t / (float) SLIDE_IN_MS);
+			} else if (t > SHOW_MS - SLIDE_OUT_MS) {
+				shown = easeOut((SHOW_MS - t) / (float) SLIDE_OUT_MS);
+			} else {
+				shown = 1.0F;
+			}
+
+			int x = restX + Math.round((WIDTH + 16) * (1.0F - shown));
+			int y = Math.round(s.y);
+			draw(graphics, s.tip, x, y);
+
+			// Старые плашки тускнеют: «остаток» предыдущих типов
+			if (i > 0) {
+				int dim = Math.min(0x70, 0x28 * i);
+				graphics.fill(x - 1, y - 1, x + WIDTH + 1, y + HEIGHT + 1, dim << 24);
+			}
+			// Вспышка при появлении
+			if (t < FLASH_MS) {
+				int a = Math.round(0x80 * (1.0F - t / (float) FLASH_MS));
+				graphics.fill(x - 1, y - 1, x + WIDTH + 1, y + HEIGHT + 1, (a << 24) | 0xFFFFFF);
+			}
+		}
 	}
 
 	private static void draw(GuiGraphicsExtractor g, Tip tip, int x, int y) {
 		Font font = Minecraft.getInstance().font;
 
-		// Рамка и фон
 		g.fill(x - 1, y - 1, x + WIDTH + 1, y + HEIGHT + 1, COLOR_EDGE);
 		g.fill(x, y, x + WIDTH, y + HEIGHT, COLOR_PANEL);
 		g.fill(x, y, x + WIDTH, y + 1, COLOR_PANEL_LIGHT);
 
-		// Головы
 		int leftHeadX = x + 10;
 		int rightHeadX = x + WIDTH - 10 - HEAD;
 		int headY = y + 6;
 		drawHead(g, font, tip.sender(), leftHeadX, headY);
 		drawHead(g, font, tip.target(), rightHeadX, headY);
 
-		// Ники под головами
 		int nameY = y + HEIGHT - 12;
 		drawName(g, font, tip.sender(), leftHeadX + HEAD / 2, nameY, COLOR_SENDER);
 		drawName(g, font, tip.target(), rightHeadX + HEAD / 2, nameY, COLOR_TARGET);
 
-		// TIPPED
 		int cx = x + WIDTH / 2;
 		g.pose().pushMatrix();
 		g.pose().translate(cx, y + 10);
@@ -132,7 +173,6 @@ public final class TipPopup {
 		g.centeredText(font, "TIPPED", 0, 0, COLOR_TITLE);
 		g.pose().popMatrix();
 
-		// Алмаз + сумма
 		String amount = String.valueOf(AMOUNT);
 		float amountScale = 1.5F;
 		int amountWidth = Math.round(font.width(amount) * amountScale);
@@ -153,7 +193,6 @@ public final class TipPopup {
 		if (info != null) {
 			PlayerFaceExtractor.extractRenderState(g, info.getSkin(), x, y, HEAD);
 		} else {
-			// Игрок вышел с сервера: рисуем заглушку
 			g.fill(x, y, x + HEAD, y + HEAD, 0xFF3A3F47);
 			g.centeredText(font, "?", x + HEAD / 2, y + HEAD / 2 - 4, 0xFFBFC5CC);
 		}
