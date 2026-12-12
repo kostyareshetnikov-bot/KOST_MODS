@@ -1,8 +1,12 @@
 name: diamondtips
 on:
   push:
+    branches: [main]
     paths: ['diamondtips/**', '.github/workflows/diamondtips.yml']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,3 +26,22 @@ jobs:
         with:
           name: diamondtips
           path: diamondtips/build/libs/
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          gh release delete diamondtips-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create diamondtips-latest "$JAR" --title "Diamond Tips (26.3)" --notes "Сборка из ${GITHUB_SHA::7}" --target "$GITHUB_SHA"
+
+      - name: Push jar to builds branch
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          mkdir -p /tmp/out && cp "$JAR" /tmp/out/
+          cd /tmp/out
+          git init -q -b builds
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "diamondtips build ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" builds
