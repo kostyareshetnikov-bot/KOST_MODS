@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "diamondtips",
+	"version": "${version}",
+	"name": "Diamond Tips",
+	"description": "Типы игрокам на 50 алмазов, как в Dota 2. Видят игроки с модом рядом, в чат ничего не пишется.",
+	"authors": ["Konstantin Reshetnikov"],
+	"license": "MIT",
+	"icon": "assets/diamondtips/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.kostya.diamondtips.DiamondTipsClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
