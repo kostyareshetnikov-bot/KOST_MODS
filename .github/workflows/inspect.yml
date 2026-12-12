@@ -17,24 +17,17 @@ jobs:
       - name: dump
         run: |
           J=$(find ~/.gradle -name 'minecraft-merged-deobf-26.3.jar' | head -1)
-          FAPI=$(find ~/.gradle -name 'fabric-*events*.jar' -o -name 'fabric-rendering-v1*.jar' | grep -v sources | head -20)
-          d() { echo "===== $1"; javap -p -cp "$J" "$1" | grep -iE "$2" || true; }
-          d net.minecraft.client.Camera 'position|rotation|getXRot|getYRot|forward|getLookVector|public .*Vec3|Quaternion|isInitialized|fov'
-          d net.minecraft.client.renderer.GameRenderer 'projection|fov|Matrix4f|getMainCamera|getCamera|Fov'
-          d net.minecraft.client.multiplayer.ClientLevel 'Time|time|clock|Clock|Day'
-          d net.minecraft.world.level.Level 'Time|time|clock|Clock|Day|isDarkOutside|isBrightOutside'
-          d net.minecraft.world.level.LevelReader 'Time|Day'
-          d net.minecraft.world.entity.LivingEntity 'getHealth|getMaxHealth|hurtTime|deathTime|isDeadOrDying'
-          d net.minecraft.world.entity.Entity 'getPosition|position\(|getBbHeight|getEyeHeight|getId\(|isRemoved|onGround|fallDistance'
-          d net.minecraft.client.DeltaTracker 'float'
-          d net.minecraft.client.Options 'fov|Fov'
-          d net.minecraft.client.multiplayer.ClientLevel 'entitiesForRendering|getEntities'
-          d net.minecraft.client.Minecraft 'getCameraEntity|cameraEntity|gameRenderer|getWindow|level|getEntityRenderDispatcher'
-          d net.minecraft.client.gui.components.BossHealthOverlay 'public|events'
-          d net.minecraft.client.gui.Gui 'BossOverlay|bossOverlay|getBoss'
-          echo "===== clock classes"; unzip -l "$J" | grep -iE "clock|daytime|WorldTime|TimeOfDay" | awk '{print $4}' | head -30
-          for c in $(unzip -l "$J" | grep -iE "world/clock/.*\.class|level/time.*\.class|ClockManager|WorldClock" | awk '{print $4}' | sed 's/\.class$//;s#/#.#g' | head -8); do echo "===== $c"; javap -p -cp "$J" "$c" | head -25; done
-          echo "===== fabric attack/world render events"
-          for f in $(find ~/.gradle -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" 2>/dev/null | grep -iE "AttackEntityCallback|LevelRenderEvents|WorldRenderEvents|WorldRenderContext|LevelRenderContext" | awk -v f="$f" '{print f" :: "$4}'; done | head -20
-          A=$(for f in $(find ~/.gradle -name 'fabric-events-interaction*.jar' | grep -v sources); do echo $f; done | head -1)
-          javap -cp "$A" net.fabricmc.fabric.api.event.player.AttackEntityCallback 2>&1 | head -10
+          for c in net.minecraft.client.renderer.GameRenderer net.minecraft.client.Minecraft net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.extract.LevelExtractor; do
+            echo "===== $c"; javap -p -cp "$J" "$c" | grep -E "Camera" || true
+          done
+          echo "===== Camera all public"; javap -cp "$J" net.minecraft.client.Camera | head -60
+          echo "===== EntityHitResult / attack"; javap -cp "$J" net.minecraft.client.multiplayer.MultiPlayerGameMode | grep -iE "attack" || true
+          echo "===== Player crit"; javap -p -cp "$J" net.minecraft.world.entity.player.Player | grep -iE "crit|canCritical|AttackStrength|attack\(" || true
+          echo "===== LocalPlayer"; javap -p -cp "$J" net.minecraft.client.player.LocalPlayer | grep -iE "crit|onClimbable|isInWater|isPassenger" | head
+          echo "===== LivingEntity"; javap -p -cp "$J" net.minecraft.world.entity.LivingEntity | grep -iE "onClimbable|isPassenger|hasEffect" | head
+          echo "===== Window"; javap -cp "$J" com.mojang.blaze3d.platform.Window | grep -iE "GuiScaled|Width|Height" | head
+          echo "===== Gui fields"; javap -p -cp "$J" net.minecraft.client.gui.Gui | grep -iE "boss|BossHealthOverlay" || true
+          echo "===== fabric jars"
+          for f in $(find ~/.gradle -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" 2>/dev/null | grep -iE "AttackEntityCallback|RenderEvents" | awk -v f="$(basename $f)" '{print f" :: "$4}'; done | sort -u | head -20
+          A=$(find ~/.gradle -name 'fabric-events-interaction*.jar' | grep -v sources | head -1)
+          javap -cp "$A" net.fabricmc.fabric.api.event.player.AttackEntityCallback 2>&1 | head -8
