@@ -1,4 +1,4 @@
-package dev.kostya.diamondtips;
+package dev.kostya.minedot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +77,7 @@ public class TipScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 
 		graphics.centeredText(this.font, this.title, this.width / 2, 12, 0xFFFFFFFF);
-		String version = "Diamond Tips " + DiamondTipsClient.VERSION;
+		String version = "MineDoT " + MineDoTClient.VERSION;
 		graphics.text(this.font, version, this.width - this.font.width(version) - 4, this.height - 12, 0xFF808080);
 
 		if (playerButtons.isEmpty()) {

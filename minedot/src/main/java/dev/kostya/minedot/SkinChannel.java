@@ -1,4 +1,4 @@
-package dev.kostya.diamondtips;
+package dev.kostya.minedot;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.RecordComponent;
@@ -38,7 +38,7 @@ import net.minecraft.world.entity.player.PlayerModelPart;
  * Игроки без мода видят только мигание внешнего слоя скина.
  */
 public final class SkinChannel {
-	private static final Logger LOGGER = LoggerFactory.getLogger("diamondtips");
+	private static final Logger LOGGER = LoggerFactory.getLogger("minedot");
 
 	private static final int HAT = 1 << 6;
 	private static final int DATA = 0x3F;

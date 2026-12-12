@@ -2,6 +2,7 @@
 
 Моды для Minecraft (Fabric).
 
-- [diamondtips](diamondtips/) — типы игрокам на 50 алмазов, как в Dota 2 (26.3)
+- [MineDoT](minedot/) — немного Dota 2 в Minecraft: типы на 50 алмазов, цифры урона, часы день/ночь (26.3). Раньше назывался Diamond Tips.
 
-Готовые `.jar` собираются автоматически: вкладка **Actions** → последний запуск → **Artifacts**.
+Готовые `.jar`: вкладка **Releases**. Последняя версия MineDoT всегда по ссылке
+https://github.com/kostyareshetnikov-bot/KOST_MODS/releases/download/minedot-latest/minedot.jar

@@ -1,4 +1,4 @@
-package dev.kostya.diamondtips;
+package dev.kostya.minedot;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
