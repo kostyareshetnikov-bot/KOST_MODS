@@ -31,9 +31,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VER=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
           JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          cp "$JAR" /tmp/diamondtips.jar
+          NOTES=$(awk "/^## $VER/{f=1;next} /^## /{f=0} f" CHANGELOG.md)
+          [ -z "$NOTES" ] && NOTES="Сборка ${GITHUB_SHA::7}"
+          # Своя страница у каждой версии
+          gh release delete "diamondtips-v$VER" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "diamondtips-v$VER" "$JAR" --title "Diamond Tips $VER (26.3)" --notes "$NOTES" --target "$GITHUB_SHA"
+          # Постоянная ссылка на последнюю версию
           gh release delete diamondtips-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create diamondtips-latest "$JAR" --title "Diamond Tips (26.3)" --notes "Сборка из ${GITHUB_SHA::7}" --target "$GITHUB_SHA"
+          gh release create diamondtips-latest /tmp/diamondtips.jar "$JAR" --title "Diamond Tips (последняя: $VER)" --notes "Последняя версия: $VER. Постоянная ссылка: diamondtips.jar" --target "$GITHUB_SHA" --latest
 
       - name: Push jar to builds branch
         run: |

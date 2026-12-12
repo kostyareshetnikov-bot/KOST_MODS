@@ -77,6 +77,8 @@ public class TipScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 
 		graphics.centeredText(this.font, this.title, this.width / 2, 12, 0xFFFFFFFF);
+		String version = "Diamond Tips " + DiamondTipsClient.VERSION;
+		graphics.text(this.font, version, this.width - this.font.width(version) - 4, this.height - 12, 0xFF808080);
 
 		if (playerButtons.isEmpty()) {
 			graphics.centeredText(this.font, "На сервере больше никого нет", this.width / 2, 60, 0xFFAAAAAA);

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,6 +23,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 /** Клиентский мод: в чат ничего не пишет, типы передаются через слои скина (SkinChannel). */
 public class DiamondTipsClient implements ClientModInitializer {
 	public static final String MOD_ID = "diamondtips";
+	public static final String VERSION = FabricLoader.getInstance().getModContainer(MOD_ID)
+			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
 
 	private static final KeyMapping OPEN_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.diamondtips.open",
@@ -31,6 +34,7 @@ public class DiamondTipsClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		org.slf4j.LoggerFactory.getLogger(MOD_ID).info("Diamond Tips {} загружен", VERSION);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES,
 				Identifier.fromNamespaceAndPath(MOD_ID, "tip_popup"), TipPopup::extract);
 
