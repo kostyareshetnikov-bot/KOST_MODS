@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "minedot_clock",
+	"version": "${version}",
+	"name": "MineDoT Clock",
+	"description": "Часы день/ночь: время суток и сколько осталось до ночи или до утра.",
+	"authors": [
+		"Konstantin Reshetnikov"
+	],
+	"license": "MIT",
+	"icon": "assets/minedot_clock/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.kostya.minedot.clock.MineDoTClock"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"minedot": "*",
+		"diamondtips": "*"
+	}
+}

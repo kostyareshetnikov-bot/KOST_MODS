@@ -2,6 +2,16 @@
 
 До версии 1.4.0 мод назывался Diamond Tips.
 
+## 1.5.0
+- MineDoT разделён на три отдельных мода, каждый ставится сам по себе:
+  - **MineDoT Tips** (`minedot-tips`) — типы на 50 алмазов;
+  - **MineDoT Damage Numbers** (`minedot-damage`) — цифры урона;
+  - **MineDoT Clock** (`minedot-clock`) — часы день/ночь.
+- Всё вместе выходит одним архивом `MineDoT-<версия>.zip`: папка mods (три мода и Fabric API) и папка resourcepacks (Meat Hook).
+- Настройки теперь в отдельных файлах: `config/minedot-damage.properties`, `config/minedot-clock.properties`. Старые настройки из `minedot.properties` подхватываются сами.
+- `/minedot` показывает, какие моды MineDoT стоят. `/minedot damage …` и `/minedot clock …` работают, если стоит соответствующий мод.
+- Старый `minedot-1.4.x.jar` нужно удалить: с ним новые моды не запустятся. Типы совместимы со старыми версиями.
+
 ## 1.4.1
 - Часы теперь справа сверху, чтобы не перекрываться с Jade. Если есть значки эффектов (зелья, маяк), часы опускаются под них, а плашки типов встают ниже часов.
 - Место часов можно сменить: `/minedot clock right`, `/minedot clock center`, `/minedot clock left`.

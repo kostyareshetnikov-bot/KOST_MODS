@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "minedot_damage",
+	"version": "${version}",
+	"name": "MineDoT Damage Numbers",
+	"description": "Цифры урона над мобами и игроками, криты красным с «!».",
+	"authors": [
+		"Konstantin Reshetnikov"
+	],
+	"license": "MIT",
+	"icon": "assets/minedot_damage/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.kostya.minedot.damage.MineDoTDamage"
+		]
+	},
+	"mixins": [
+		"minedot_damage.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"minedot": "*",
+		"diamondtips": "*"
+	}
+}

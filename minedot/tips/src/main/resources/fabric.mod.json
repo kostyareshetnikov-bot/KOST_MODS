@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "minedot_tips",
+	"version": "${version}",
+	"name": "MineDoT Tips",
+	"description": "Типы на 50 алмазов, как в Dota 2. Видят игроки с этим модом: рядом за ~1 с, на любом расстоянии за ~5 с.",
+	"authors": [
+		"Konstantin Reshetnikov"
+	],
+	"license": "MIT",
+	"icon": "assets/minedot_tips/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.kostya.minedot.tips.MineDoTTips"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"minedot": "*",
+		"diamondtips": "*"
+	}
+}

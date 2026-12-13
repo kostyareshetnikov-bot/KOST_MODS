@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "dev.kostya.minedot.damage.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"LocalPlayerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
