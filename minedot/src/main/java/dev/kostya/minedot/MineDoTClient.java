@@ -90,16 +90,27 @@ public class MineDoTClient implements ClientModInitializer {
 				ClientCommands.literal("minedot")
 						.executes(ctx -> {
 							ctx.getSource().sendFeedback(Component.literal("MineDoT " + VERSION
-									+ " | часы: " + onOff(Config.clock)
+									+ " | часы: " + onOff(Config.clock) + " (" + Config.clockPosition + ")"
 									+ " | цифры урона: " + onOff(Config.damageNumbers)));
 							return 1;
 						})
 						.then(ClientCommands.literal("clock")
 								.then(ClientCommands.literal("on").executes(ctx -> set(ctx.getSource(), "Часы", true, v -> Config.clock = v)))
-								.then(ClientCommands.literal("off").executes(ctx -> set(ctx.getSource(), "Часы", false, v -> Config.clock = v))))
+								.then(ClientCommands.literal("off").executes(ctx -> set(ctx.getSource(), "Часы", false, v -> Config.clock = v)))
+								.then(ClientCommands.literal("right").executes(ctx -> place(ctx.getSource(), "right", "справа")))
+								.then(ClientCommands.literal("center").executes(ctx -> place(ctx.getSource(), "center", "по центру")))
+								.then(ClientCommands.literal("left").executes(ctx -> place(ctx.getSource(), "left", "слева"))))
 						.then(ClientCommands.literal("damage")
 								.then(ClientCommands.literal("on").executes(ctx -> set(ctx.getSource(), "Цифры урона", true, v -> Config.damageNumbers = v)))
 								.then(ClientCommands.literal("off").executes(ctx -> set(ctx.getSource(), "Цифры урона", false, v -> Config.damageNumbers = v))))));
+	}
+
+	private static int place(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source, String pos, String text) {
+		Config.clockPosition = pos;
+		Config.clock = true;
+		Config.save();
+		source.sendFeedback(Component.literal("Часы: " + text));
+		return 1;
 	}
 
 	private static String onOff(boolean value) {

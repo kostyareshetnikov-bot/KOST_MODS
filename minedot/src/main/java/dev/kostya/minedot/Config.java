@@ -19,6 +19,8 @@ public final class Config {
 
 	public static boolean damageNumbers = true;
 	public static boolean clock = true;
+	/** right, center или left */
+	public static String clockPosition = "right";
 
 	private Config() {
 	}
@@ -37,12 +39,17 @@ public final class Config {
 		}
 		damageNumbers = Boolean.parseBoolean(p.getProperty("damage_numbers", "true"));
 		clock = Boolean.parseBoolean(p.getProperty("clock", "true"));
+		clockPosition = p.getProperty("clock_position", "right");
+		if (!clockPosition.equals("right") && !clockPosition.equals("center") && !clockPosition.equals("left")) {
+			clockPosition = "right";
+		}
 	}
 
 	public static void save() {
 		Properties p = new Properties();
 		p.setProperty("damage_numbers", String.valueOf(damageNumbers));
 		p.setProperty("clock", String.valueOf(clock));
+		p.setProperty("clock_position", clockPosition);
 		try (Writer w = Files.newBufferedWriter(FILE)) {
 			p.store(w, "MineDoT");
 		} catch (IOException e) {

@@ -98,7 +98,7 @@ public final class TipPopup {
 
 		SHOWN.removeIf(s -> now - s.startedAt > SHOW_MS);
 
-		int top = Math.max(6, graphics.guiHeight() / 4 - HEIGHT / 2);
+		int top = Math.max(Math.max(6, DayClock.rightBottom + 4), graphics.guiHeight() / 4 - HEIGHT / 2);
 		int fit = Math.max(1, (graphics.guiHeight() - top - 6) / (HEIGHT + GAP));
 		int maxVisible = Math.min(MAX_VISIBLE, fit);
 

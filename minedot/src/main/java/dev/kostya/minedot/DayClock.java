@@ -8,11 +8,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Часы сверху по центру, как таймер в Dota 2: время суток в Minecraft
+ * Часы день/ночь, как таймер в Dota 2 (по умолчанию справа сверху, чтобы не мешать Jade): время суток в Minecraft
  * и сколько реального времени осталось до ночи или до утра.
  */
 public final class DayClock {
@@ -40,8 +41,12 @@ public final class DayClock {
 	private DayClock() {
 	}
 
+	/** Нижний край часов, когда они справа: плашки типов встают ниже. 0, если часов справа нет. */
+	public static int rightBottom = 0;
+
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
+		rightBottom = 0;
 		if (!Config.clock || mc.level == null) {
 			return;
 		}
@@ -71,8 +76,24 @@ public final class DayClock {
 		}
 
 		Font font = mc.font;
-		int x = (g.guiWidth() - WIDTH) / 2;
-		int y = 2 + bossOffset();
+		int x;
+		int y;
+		switch (Config.clockPosition) {
+			case "center" -> {
+				x = (g.guiWidth() - WIDTH) / 2;
+				y = 2 + bossOffset();
+			}
+			case "left" -> {
+				x = 3;
+				y = 3;
+			}
+			default -> {
+				// Справа сверху, под значками эффектов (зелья, маяк)
+				x = g.guiWidth() - WIDTH - 3;
+				y = 3 + effectsOffset(mc);
+			}
+		}
+		rightBottom = Config.clockPosition.equals("right") ? y + HEIGHT + 1 : 0;
 
 		g.fill(x - 1, y - 1, x + WIDTH + 1, y + HEIGHT + 1, COLOR_EDGE);
 		g.fill(x, y, x + WIDTH, y + HEIGHT, COLOR_PANEL);
@@ -87,6 +108,26 @@ public final class DayClock {
 		g.pose().scale(0.75F);
 		g.text(font, sub, 0, 0, COLOR_SUB);
 		g.pose().popMatrix();
+	}
+
+	/** Значки эффектов справа сверху: полезные в первом ряду, вредные во втором. */
+	private static int effectsOffset(Minecraft mc) {
+		if (mc.player == null) {
+			return 0;
+		}
+		boolean good = false;
+		boolean bad = false;
+		for (MobEffectInstance effect : mc.player.getActiveEffects()) {
+			if (!effect.showIcon()) {
+				continue;
+			}
+			if (effect.getEffect().value().isBeneficial()) {
+				good = true;
+			} else {
+				bad = true;
+			}
+		}
+		return bad ? 51 : good ? 25 : 0;
 	}
 
 	/** Если сверху висят полоски боссов, часы опускаются под них. */
