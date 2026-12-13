@@ -1,0 +1,28 @@
+name: meat-hook
+on:
+  push:
+    branches: [main]
+    paths: ['resourcepacks/meat-hook/**', '.github/workflows/meat-hook.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Zip
+        working-directory: resourcepacks/meat-hook
+        run: zip -r -X /tmp/Meat-Hook-26.3.zip pack.mcmeta pack.png assets
+      - uses: actions/upload-artifact@v7
+        with:
+          name: meat-hook
+          path: /tmp/Meat-Hook-26.3.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete meathook-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create meathook-latest /tmp/Meat-Hook-26.3.zip --title "Meat Hook (ресурспак 26.3)" --notes "Переименуй любой меч на наковальне в «Meat Hook»." --target "$GITHUB_SHA" --latest=false
