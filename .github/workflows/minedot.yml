@@ -53,7 +53,8 @@ jobs:
                minedot-tips    — типы на 50 алмазов (клавиша J или /tip)
                minedot-damage  — цифры урона
                minedot-clock   — часы день/ночь (/minedot clock right|center|left)
-          3. Из папки mods игры удали старые minedot-*.jar и diamondtips-*.jar, иначе игра не запустится.
+          3. Из папки mods игры удали старый общий мод: minedot-1.4.x.jar (без tips/damage/clock в имени)
+             и diamondtips-*.jar, если есть. С ними игра не запустится.
           4. resourcepacks/Meat-Hook-26.3.zip положи в папку resourcepacks и включи в настройках.
              Меч, переименованный на наковальне в «Meat Hook», выглядит как крюк.
           TXT
