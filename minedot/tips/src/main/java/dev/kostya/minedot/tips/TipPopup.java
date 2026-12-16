@@ -45,7 +45,18 @@ public final class TipPopup {
 	private static final int COLOR_SENDER = 0xFFF0D34A;
 	private static final int COLOR_TARGET = 0xFF7EE08F;
 
-	private static final ItemStack DIAMOND = new ItemStack(Items.DIAMOND);
+	/**
+	 * Иконка создаётся при первой отрисовке, а не при загрузке класса: в 26.3 на первых тиках
+	 * предметы ещё не готовы («Components not bound yet»), и ранний new ItemStack роняет игру.
+	 */
+	private static ItemStack diamondStack;
+
+	private static ItemStack diamond() {
+		if (diamondStack == null) {
+			diamondStack = new ItemStack(Items.diamond());
+		}
+		return diamondStack;
+	}
 
 	public record Tip(String sender, String target) {
 	}
@@ -190,7 +201,7 @@ public final class TipPopup {
 		int rowWidth = 16 + 4 + amountWidth;
 		int rowX = cx - rowWidth / 2;
 		int rowY = y + 29;
-		g.item(DIAMOND, rowX, rowY);
+		g.item(diamond(), rowX, rowY);
 		g.pose().pushMatrix();
 		g.pose().translate(rowX + 20, rowY + 2);
 		g.pose().scale(amountScale);

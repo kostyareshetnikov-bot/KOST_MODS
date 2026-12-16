@@ -29,7 +29,18 @@ public final class DayClock {
 	private static final int COLOR_NIGHT = 0xFF9DB7FF;
 	private static final int COLOR_SUB = 0xFFAEB6C0;
 
-	private static final ItemStack CLOCK = new ItemStack(Items.CLOCK);
+	/**
+	 * Иконка создаётся при первой отрисовке, а не при загрузке класса: в 26.3 на первых тиках
+	 * предметы ещё не готовы («Components not bound yet»), и ранний new ItemStack роняет игру.
+	 */
+	private static ItemStack clockIconStack;
+
+	private static ItemStack clockIcon() {
+		if (clockIconStack == null) {
+			clockIconStack = new ItemStack(Items.clockIcon());
+		}
+		return clockIconStack;
+	}
 
 	private static long lastTime = Long.MIN_VALUE;
 	private static long lastChangeMs = 0;
@@ -99,7 +110,7 @@ public final class DayClock {
 		g.fill(x, y, x + WIDTH, y + HEIGHT, COLOR_PANEL);
 		g.fill(x, y, x + WIDTH, y + 1, COLOR_PANEL_LIGHT);
 
-		g.item(CLOCK, x + 4, y + 5);
+		g.item(clockIcon(), x + 4, y + 5);
 
 		int textX = x + 24;
 		g.text(font, clock, textX, y + 4, night ? COLOR_NIGHT : COLOR_DAY);

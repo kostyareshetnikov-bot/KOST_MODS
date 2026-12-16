@@ -24,7 +24,18 @@ public final class BuybackBanner {
 	private static final int GOLD = 0xFFFFC83D;
 	private static final int GOLD_DARK = 0xFF7A4E00;
 	private static final int WHITE = 0xFFFFFFFF;
-	private static final ItemStack DIAMOND = new ItemStack(Items.DIAMOND);
+	/**
+	 * Иконка создаётся при первой отрисовке, а не при загрузке класса: в 26.3 на первых тиках
+	 * предметы ещё не готовы («Components not bound yet»), и ранний new ItemStack роняет игру.
+	 */
+	private static ItemStack diamondStack;
+
+	private static ItemStack diamond() {
+		if (diamondStack == null) {
+			diamondStack = new ItemStack(Items.diamond());
+		}
+		return diamondStack;
+	}
 
 	private static String name = "";
 	private static long armedAt = 0;
@@ -104,7 +115,7 @@ public final class BuybackBanner {
 		int rowX = cx - (16 + 4 + costW) / 2;
 		int rowY = cy + 16;
 		if (alpha > 0.5F) {
-			g.item(DIAMOND, rowX, rowY - 2);
+			g.item(diamond(), rowX, rowY - 2);
 		}
 		g.pose().pushMatrix();
 		g.pose().translate(rowX + 20, rowY + 1);

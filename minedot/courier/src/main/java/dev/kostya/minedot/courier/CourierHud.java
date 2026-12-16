@@ -31,7 +31,18 @@ final class CourierHud {
 		"твою совесть (ты её потерял)",
 	};
 	private static final Random RANDOM = new Random();
-	private static final ItemStack PARCEL = new ItemStack(Items.BUNDLE);
+	/**
+	 * Иконка создаётся при первой отрисовке, а не при загрузке класса: в 26.3 на первых тиках
+	 * предметы ещё не готовы («Components not bound yet»), и ранний new ItemStack роняет игру.
+	 */
+	private static ItemStack parcelIconStack;
+
+	private static ItemStack parcelIcon() {
+		if (parcelIconStack == null) {
+			parcelIconStack = new ItemStack(Items.BUNDLE);
+		}
+		return parcelIconStack;
+	}
 
 	private static String text = "";
 	private static int color = 0xFFFFFFFF;
@@ -75,7 +86,7 @@ final class CourierHud {
 		g.fill(x, y, x + w, y + 1, a(0x2E3742, alpha));
 		int tx = x + 6;
 		if (parcel && alpha > 0.5F) {
-			g.item(PARCEL, tx, y + 2);
+			g.item(parcelIcon(), tx, y + 2);
 		}
 		if (parcel) {
 			tx += 22;
