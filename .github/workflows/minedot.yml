@@ -53,8 +53,8 @@ jobs:
                minedot-tips    — типы на 50 алмазов (клавиша J или /tip)
                minedot-damage  — цифры урона
                minedot-clock   — часы день/ночь (/minedot clock right|center|left)
-               minedot-cooldowns — шторка перезарядки с секундами на хотбаре
-               minedot-chatwheel — чат-колесо, клавиша G (фразы видят игроки с этим модом)
+               minedot-cooldowns — шторка перезарядки на хотбаре
+               minedot-chatwheel — чат-колесо, клавиша G (фраза уходит в чат сервера)
           3. Из папки mods игры удали старые версии MineDoT и общий minedot-1.4.x.jar
              и diamondtips-*.jar, если есть. С ними игра не запустится.
           4. resourcepacks/Meat-Hook-26.3.zip положи в папку resourcepacks и включи в настройках.

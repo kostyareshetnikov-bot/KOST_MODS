@@ -9,21 +9,19 @@ import org.lwjgl.sdl.SDLScancode;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 /**
  * MineDoT Chat Wheel: колесо из 8 фраз по клавише G.
- * Фраза уходит игрокам с этим модом через слои скина, в обычный чат ничего не пишется.
- * Передаётся только номер фразы: если друг поменял свои фразы, он увидит свой текст под этим номером.
+ * Фраза уходит обычным сообщением в чат сервера: её видят все, пузырь над головой рисует серверный плагин.
+ *
+ * Передача через слои скина (ChatChannel) и свой пузырь с лентой (ChatDisplay) пока выключены —
+ * код оставлен и закомментирован ниже, чтобы вернуть, если понадобится.
  */
 public class MineDoTChatWheel implements ClientModInitializer {
 	public static final String MOD_ID = "minedot_chatwheel";
@@ -49,21 +47,22 @@ public class MineDoTChatWheel implements ClientModInitializer {
 		org.slf4j.LoggerFactory.getLogger(MOD_ID).info("MineDoT Chat Wheel {} загружен", Shared.version(MOD_ID));
 		loadPhrases();
 
-		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
-				Identifier.fromNamespaceAndPath(MOD_ID, "chat_wheel"), ChatDisplay::extract);
+		// Свой пузырь над головой и лента слева — выключены, на сервере есть свой пузырь чата.
+		// HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
+		// 		Identifier.fromNamespaceAndPath(MOD_ID, "chat_wheel"), ChatDisplay::extract);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			ChatChannel.tick(client);
+			// ChatChannel.tick(client); // передача через слои скина — выключена
 			while (OPEN_KEY.consumeClick()) {
 				if (client.player != null && client.gui.screen() == null) {
 					client.gui.setScreen(new WheelScreen());
 				}
 			}
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			ChatChannel.reset();
-			ChatDisplay.clear();
-		});
+		// ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+		// 	ChatChannel.reset();
+		// 	ChatDisplay.clear();
+		// });
 
 		// /minedot chatwheel — список фраз; /minedot chatwheel <1-8> — сказать фразу
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> Shared.register(dispatcher,
@@ -97,8 +96,11 @@ public class MineDoTChatWheel implements ClientModInitializer {
 			return;
 		}
 		lastSay = now;
-		ChatDisplay.push(mc.player.getGameProfile().name(), index);
-		ChatChannel.send(index);
+		// Обычное сообщение в чат сервера (в локальный чат, если на сервере он по умолчанию)
+		mc.player.connection.sendChat(PHRASES[index]);
+		// Через слои скина, только игрокам с модом — выключено:
+		// ChatDisplay.push(mc.player.getGameProfile().name(), index);
+		// ChatChannel.send(index);
 	}
 
 	private static void loadPhrases() {

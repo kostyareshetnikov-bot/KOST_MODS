@@ -5,7 +5,6 @@ import java.util.Map;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.HumanoidArm;
@@ -15,13 +14,12 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Шторка перезарядки как в Dota 2: тёмный сектор по часовой стрелке от 12 часов
- * и оставшиеся секунды по центру слота. Работает для любого предмета на перезарядке
+ * поверх слота. Работает для любого предмета на перезарядке
  * (эндер-жемчуг, плод хоруса, рог, заряд ветра, щит после удара топором...).
  */
 public final class CooldownOverlay {
 	private static final int SHADE = 0xB0000000;
 	private static final int EDGE = 0x60FFFFFF;
-	private static final int TEXT = 0xFFFFFFFF;
 
 	/** Когда впервые увидели перезарядку предмета: по скорости убывания считаем, сколько осталось. */
 	private static final class Track {
@@ -54,16 +52,16 @@ public final class CooldownOverlay {
 		int cx = g.guiWidth() / 2;
 		int y = g.guiHeight() - 19;
 		for (int i = 0; i < 9; i++) {
-			draw(g, mc.font, cooldowns, player.getInventory().getItem(i), cx - 90 + i * 20 + 2, y, now, seen);
+			draw(g, cooldowns, player.getInventory().getItem(i), cx - 90 + i * 20 + 2, y, now, seen);
 		}
 		ItemStack offhand = player.getOffhandItem();
 		int offX = player.getMainArm() == HumanoidArm.RIGHT ? cx - 91 - 26 : cx + 91 + 10;
-		draw(g, mc.font, cooldowns, offhand, offX, y, now, seen);
+		draw(g, cooldowns, offhand, offX, y, now, seen);
 
 		TRACKS.keySet().retainAll(seen.keySet());
 	}
 
-	private static void draw(GuiGraphicsExtractor g, Font font, ItemCooldowns cooldowns, ItemStack stack,
+	private static void draw(GuiGraphicsExtractor g, ItemCooldowns cooldowns, ItemStack stack,
 			int x, int y, long now, Map<Item, Boolean> seen) {
 		if (stack.isEmpty()) {
 			return;
@@ -84,24 +82,14 @@ public final class CooldownOverlay {
 		if (t.totalMs < 0 && t.startPct - pct > 0.04F) {
 			t.totalMs = Math.round((now - t.startMs) / (t.startPct - pct));
 		}
+		// Плавная шторка: между тиками досчитываем по времени
 		float fraction = pct;
-		long remainingMs = -1;
 		if (t.totalMs > 0) {
-			remainingMs = Math.max(0, Math.round(t.startPct * t.totalMs) - (now - t.startMs));
+			long remainingMs = Math.max(0, Math.round(t.startPct * t.totalMs) - (now - t.startMs));
 			fraction = Math.min(pct + 0.05F, Math.max(0.0F, remainingMs / (float) t.totalMs));
 		}
 
 		sweep(g, x, y, fraction);
-
-		if (remainingMs >= 0) {
-			String text = remainingMs >= 1000 ? String.valueOf((remainingMs + 999) / 1000)
-					: String.format("%.1f", remainingMs / 1000.0F);
-			g.pose().pushMatrix();
-			g.pose().translate(x + 8, y + 4);
-			g.pose().scale(0.9F);
-			g.centeredText(font, text, 0, 0, TEXT);
-			g.pose().popMatrix();
-		}
 	}
 
 	/** Тёмный сектор: доля fraction круга, от 12 часов по часовой стрелке. Рисуем построчно отрезками. */

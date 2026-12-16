@@ -3,7 +3,7 @@
 	"id": "minedot_chatwheel",
 	"version": "${version}",
 	"name": "MineDoT Chat Wheel",
-	"description": "Чат-колесо как в Dota 2: клавиша G, 8 фраз. Видят игроки с этим модом, в обычный чат ничего не пишется.",
+	"description": "Чат-колесо как в Dota 2: клавиша G, 8 фраз. Фраза уходит обычным сообщением в чат сервера.",
 	"authors": [
 		"Konstantin Reshetnikov"
 	],
@@ -23,7 +23,6 @@
 	},
 	"breaks": {
 		"minedot": "*",
-		"diamondtips": "*",
-		"minedot_tips": "<1.6.0"
+		"diamondtips": "*"
 	}
 }
