@@ -29,7 +29,8 @@ https://github.com/kostyareshetnikov-bot/KOST_MODS/releases/download/minedot-lat
 `/minedot clock on|off`, `/minedot clock right|center|left`. Настройка в `config/minedot-clock.properties`.
 
 ## MineDoT Cooldowns (`cooldowns/`)
-На слотах хотбара и второй руки тёмная шторка перезарядки по часовой стрелке, как в доте.
+На слотах хотбара и второй руки тёмная шторка перезарядки по часовой стрелке, как в доте, вместо ванильной белой полосы.
+В открытых меню остаётся ванильная полоса.
 Для любого предмета с перезарядкой: эндер-жемчуг, плод хоруса, рог, заряд ветра, щит после удара топором.
 `/minedot cooldowns on|off`.
 

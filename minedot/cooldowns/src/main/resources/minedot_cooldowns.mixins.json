@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "dev.kostya.minedot.cooldowns.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"GuiGraphicsExtractorMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

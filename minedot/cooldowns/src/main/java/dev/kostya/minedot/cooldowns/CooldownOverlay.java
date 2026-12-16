@@ -41,7 +41,8 @@ public final class CooldownOverlay {
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (!MineDoTCooldowns.enabled || player == null || player.isSpectator()) {
+		// В открытых меню рисует ванильная полоса (см. GuiGraphicsExtractorMixin), наша шторка — только на HUD
+		if (!MineDoTCooldowns.enabled || player == null || player.isSpectator() || mc.gui.screen() != null) {
 			TRACKS.clear();
 			return;
 		}

@@ -3,7 +3,7 @@
 	"id": "minedot_cooldowns",
 	"version": "${version}",
 	"name": "MineDoT Cooldowns",
-	"description": "Дотовская шторка перезарядки с секундами на хотбаре: эндер-жемчуг, хорус, рог, заряд ветра, щит.",
+	"description": "Дотовская шторка перезарядки на хотбаре вместо ванильной полосы: эндер-жемчуг, хорус, рог, заряд ветра, щит.",
 	"authors": [
 		"Konstantin Reshetnikov"
 	],
@@ -15,6 +15,9 @@
 			"dev.kostya.minedot.cooldowns.MineDoTCooldowns"
 		]
 	},
+	"mixins": [
+		"minedot_cooldowns.mixins.json"
+	],
 	"depends": {
 		"fabricloader": ">=0.19.5",
 		"minecraft": "~26.3",
