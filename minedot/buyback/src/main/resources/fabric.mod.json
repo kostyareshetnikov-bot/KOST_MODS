@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "minedot_buyback",
+	"version": "${version}",
+	"name": "MineDoT Buyback",
+	"description": "Кнопка Buyback на экране смерти: возрождение с пафосом и звуком, как в Dota 2. Алмазы не списываются.",
+	"authors": [
+		"Konstantin Reshetnikov"
+	],
+	"license": "MIT",
+	"icon": "assets/minedot_buyback/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.kostya.minedot.buyback.MineDoTBuyback"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"minedot": "*",
+		"diamondtips": "*"
+	}
+}
