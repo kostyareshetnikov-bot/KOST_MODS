@@ -44,6 +44,8 @@ final class Courier {
 	final boolean mine;
 	private Display.ItemDisplay entity;
 	private Vec3 pos;
+	/** Модель призрака смотрит назад относительно ItemDisplay, разворачиваем её лицом вперёд. */
+	private static final float MODEL_YAW_OFFSET = 180F;
 	private float yaw;
 	private State state = State.FOLLOW;
 	private int stateTicks = 0;
@@ -165,7 +167,7 @@ final class Courier {
 		if (entity != null) {
 			double bob = state == State.DEAD ? 0 : Math.sin(age * 0.15) * 0.08;
 			entity.setPos(pos.x, pos.y + bob, pos.z);
-			entity.setYRot(yaw);
+			entity.setYRot(yaw + MODEL_YAW_OFFSET);
 			if (!wanted.equals(frame)) {
 				frame = wanted;
 				setModel(entity, frame);
@@ -201,7 +203,7 @@ final class Courier {
 			Display.ItemDisplay e = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
 			e.setId(nextId--);
 			e.setPos(pos.x, pos.y, pos.z);
-			e.setYRot(yaw);
+			e.setYRot(yaw + MODEL_YAW_OFFSET);
 			brightness(e);
 			level.addEntity(e);
 			entity = e;
