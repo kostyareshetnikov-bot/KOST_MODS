@@ -1,0 +1,280 @@
+{
+ "version": 3,
+ "name": "Насмешка механика",
+ "author": "KOST",
+ "description": "Насмешка механика из Dota 2: прыжок с сальто и «та-да» при приземлении",
+ "emote": {
+  "beginTick": 0,
+  "endTick": 42,
+  "stopTick": 50,
+  "isLoop": "false",
+  "returnTick": 0,
+  "degrees": true,
+  "moves": [
+   {
+    "tick": 0,
+    "easing": "INOUTQUAD",
+    "turn": 0,
+    "head": {
+     "pitch": 0
+    },
+    "torso": {
+     "bend": 0
+    },
+    "body": {
+     "y": 0,
+     "pitch": 0
+    },
+    "rightArm": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0,
+     "bend": 0
+    },
+    "leftArm": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0,
+     "bend": 0
+    },
+    "rightLeg": {
+     "pitch": 0
+    },
+    "leftLeg": {
+     "pitch": 0
+    }
+   },
+   {
+    "tick": 5,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "head": {
+     "pitch": 5
+    },
+    "torso": {
+     "bend": 20
+    },
+    "body": {
+     "y": -0.25,
+     "pitch": 0
+    },
+    "rightArm": {
+     "pitch": 40,
+     "roll": 25,
+     "yaw": 0,
+     "bend": 0
+    },
+    "leftArm": {
+     "pitch": 40,
+     "roll": -25,
+     "yaw": 0,
+     "bend": 0
+    },
+    "rightLeg": {
+     "pitch": -15
+    },
+    "leftLeg": {
+     "pitch": -15
+    }
+   },
+   {
+    "tick": 9,
+    "easing": "OUTQUAD",
+    "turn": 0,
+    "head": {
+     "pitch": -15
+    },
+    "torso": {
+     "bend": -5
+    },
+    "body": {
+     "y": 1.1,
+     "pitch": -80
+    },
+    "rightArm": {
+     "pitch": -170,
+     "roll": 15,
+     "yaw": 0,
+     "bend": 0
+    },
+    "leftArm": {
+     "pitch": -170,
+     "roll": -15,
+     "yaw": 0,
+     "bend": 0
+    },
+    "rightLeg": {
+     "pitch": 0
+    },
+    "leftLeg": {
+     "pitch": 0
+    }
+   },
+   {
+    "tick": 14,
+    "easing": "LINEAR",
+    "turn": 0,
+    "head": {
+     "pitch": 0
+    },
+    "torso": {
+     "bend": 10
+    },
+    "body": {
+     "y": 1.8,
+     "pitch": -190
+    },
+    "rightArm": {
+     "pitch": -20,
+     "roll": 90,
+     "yaw": 0,
+     "bend": 0
+    },
+    "leftArm": {
+     "pitch": -20,
+     "roll": -90,
+     "yaw": 0,
+     "bend": 0
+    },
+    "rightLeg": {
+     "pitch": -60
+    },
+    "leftLeg": {
+     "pitch": -60
+    }
+   },
+   {
+    "tick": 19,
+    "easing": "INQUAD",
+    "turn": 0,
+    "head": {
+     "pitch": 0
+    },
+    "torso": {
+     "bend": 5
+    },
+    "body": {
+     "y": 1.3,
+     "pitch": -290
+    },
+    "rightArm": {
+     "pitch": -20,
+     "roll": 90,
+     "yaw": 0,
+     "bend": 0
+    },
+    "leftArm": {
+     "pitch": -20,
+     "roll": -90,
+     "yaw": 0,
+     "bend": 0
+    },
+    "rightLeg": {
+     "pitch": -30
+    },
+    "leftLeg": {
+     "pitch": -30
+    }
+   },
+   {
+    "tick": 23,
+    "easing": "OUTQUAD",
+    "turn": -1,
+    "head": {
+     "pitch": 10
+    },
+    "torso": {
+     "bend": 18
+    },
+    "body": {
+     "y": -0.2,
+     "pitch": 0
+    },
+    "rightArm": {
+     "pitch": -120,
+     "roll": 50,
+     "yaw": 0,
+     "bend": 0
+    },
+    "leftArm": {
+     "pitch": -120,
+     "roll": -50,
+     "yaw": 0,
+     "bend": 0
+    },
+    "rightLeg": {
+     "pitch": -10
+    },
+    "leftLeg": {
+     "pitch": -10
+    }
+   },
+   {
+    "tick": 29,
+    "easing": "OUTBACK",
+    "turn": 0,
+    "head": {
+     "pitch": -15
+    },
+    "torso": {
+     "bend": -6
+    },
+    "body": {
+     "y": 0,
+     "pitch": 0
+    },
+    "rightArm": {
+     "pitch": -155,
+     "roll": 40,
+     "yaw": 0,
+     "bend": 0
+    },
+    "leftArm": {
+     "pitch": -155,
+     "roll": -40,
+     "yaw": 0,
+     "bend": 0
+    },
+    "rightLeg": {
+     "pitch": 0
+    },
+    "leftLeg": {
+     "pitch": 0
+    }
+   },
+   {
+    "tick": 42,
+    "easing": "INOUTQUAD",
+    "turn": 0,
+    "head": {
+     "pitch": -10
+    },
+    "torso": {
+     "bend": -3
+    },
+    "body": {
+     "y": 0,
+     "pitch": 0
+    },
+    "rightArm": {
+     "pitch": -145,
+     "roll": 35,
+     "yaw": 0,
+     "bend": 0
+    },
+    "leftArm": {
+     "pitch": -145,
+     "roll": -35,
+     "yaw": 0,
+     "bend": 0
+    },
+    "rightLeg": {
+     "pitch": 0
+    },
+    "leftLeg": {
+     "pitch": 0
+    }
+   }
+  ]
+ }
+}
