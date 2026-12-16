@@ -37,7 +37,7 @@ public final class DayClock {
 
 	private static ItemStack clockIcon() {
 		if (clockIconStack == null) {
-			clockIconStack = new ItemStack(Items.clockIcon());
+			clockIconStack = new ItemStack(Items.CLOCK);
 		}
 		return clockIconStack;
 	}

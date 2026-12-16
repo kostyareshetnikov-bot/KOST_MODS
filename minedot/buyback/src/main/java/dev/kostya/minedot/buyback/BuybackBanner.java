@@ -32,7 +32,7 @@ public final class BuybackBanner {
 
 	private static ItemStack diamond() {
 		if (diamondStack == null) {
-			diamondStack = new ItemStack(Items.diamond());
+			diamondStack = new ItemStack(Items.DIAMOND);
 		}
 		return diamondStack;
 	}
