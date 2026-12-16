@@ -8,6 +8,7 @@ package dev.kostya.minedot.chatwheel;
  */
 final class SkinLock {
 	private static final String KEY = "minedot.skin.busyUntil";
+	private static final long PAUSE_MS = 250;
 
 	private SkinLock() {
 	}
@@ -28,7 +29,11 @@ final class SkinLock {
 		return true;
 	}
 
+	/**
+	 * Освободить канал. Ещё четверть секунды он «отдыхает»: иначе сервер может склеить
+	 * последнее переключение этого кадра с первым переключением следующего в один тик.
+	 */
 	static synchronized void release() {
-		System.setProperty(KEY, "0");
+		System.setProperty(KEY, String.valueOf(System.currentTimeMillis() + PAUSE_MS));
 	}
 }

@@ -18,7 +18,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /** Общие мелочи модов MineDoT. У каждого мода своя копия: моды не зависят друг от друга. */
 final class Shared {
-	private static final String[] MODS = {"minedot_tips", "minedot_damage", "minedot_clock", "minedot_cooldowns", "minedot_chatwheel", "minedot_buyback"};
+	private static final String[] MODS = {"minedot_tips", "minedot_damage", "minedot_clock", "minedot_cooldowns", "minedot_chatwheel", "minedot_buyback", "minedot_courier"};
 
 	private Shared() {
 	}

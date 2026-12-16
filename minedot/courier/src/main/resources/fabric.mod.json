@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "minedot_courier",
+	"version": "${version}",
+	"name": "MineDoT Courier",
+	"description": "Курьер — маленький призрак с рюкзаком, летает за тобой, по K улетает за вещами, паникует, когда тебя бьют. Видят игроки с этим модом.",
+	"authors": [
+		"Konstantin Reshetnikov"
+	],
+	"license": "MIT",
+	"icon": "assets/minedot_courier/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.kostya.minedot.courier.MineDoTCourier"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"minedot": "*",
+		"diamondtips": "*",
+		"minedot_tips": "<1.6.0"
+	}
+}

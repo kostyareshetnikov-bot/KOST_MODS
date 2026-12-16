@@ -37,7 +37,7 @@ jobs:
           echo "VER=$VER" >> "$GITHUB_ENV"
           OUT=/tmp/pack/MineDoT-$VER
           mkdir -p "$OUT/mods" "$OUT/resourcepacks" /tmp/jars
-          for m in tips damage clock cooldowns chatwheel buyback; do
+          for m in tips damage clock cooldowns chatwheel buyback courier; do
             J=$(ls $m/build/libs/*.jar | grep -v sources | head -1)
             cp "$J" "$OUT/mods/"; cp "$J" /tmp/jars/
           done
@@ -56,6 +56,7 @@ jobs:
                minedot-cooldowns — шторка перезарядки на хотбаре
                minedot-chatwheel — чат-колесо, клавиша G (фраза уходит в чат сервера)
                minedot-buyback   — кнопка Buyback на экране смерти
+               minedot-courier   — курьер-призрак с рюкзаком, клавиша K (видят игроки с этим модом)
           3. Из папки mods игры удали старые версии MineDoT и общий minedot-1.4.x.jar
              и diamondtips-*.jar, если есть. С ними игра не запустится.
           4. resourcepacks/Meat-Hook-26.3.zip положи в папку resourcepacks и включи в настройках.

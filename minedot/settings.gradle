@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 rootProject.name = 'minedot'
-include 'tips', 'damage', 'clock', 'cooldowns', 'chatwheel', 'buyback'
+include 'tips', 'damage', 'clock', 'cooldowns', 'chatwheel', 'buyback', 'courier'
