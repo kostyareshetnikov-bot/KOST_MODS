@@ -105,7 +105,7 @@ public final class TipPopup {
 		// Новые типы встают сверху, пока есть место
 		while (!WAITING.isEmpty() && SHOWN.size() < maxVisible) {
 			SHOWN.add(0, new Shown(WAITING.pollFirst(), now));
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.3F, 1.0F));
+			playTipSound();
 		}
 		if (SHOWN.isEmpty()) {
 			return;
@@ -147,6 +147,17 @@ public final class TipPopup {
 				graphics.fill(x - 1, y - 1, x + WIDTH + 1, y + HEIGHT + 1, (a << 24) | 0xFFFFFF);
 			}
 		}
+	}
+
+	/**
+	 * Звук типа. Громкость одного звука интерфейса игра ограничивает максимумом,
+	 * поэтому звучим двумя слоями сразу: звон аметиста и звонкий «дзынь» уровня.
+	 */
+	private static void playTipSound() {
+		var sounds = Minecraft.getInstance().getSoundManager();
+		sounds.play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.3F, 1.0F));
+		sounds.play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.8F, 0.7F));
+		sounds.play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2F, 1.0F));
 	}
 
 	private static void draw(GuiGraphicsExtractor g, Tip tip, int x, int y) {

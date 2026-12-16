@@ -88,6 +88,9 @@ public final class SkinChannel {
 	}
 
 	public static void reset() {
+		if (!STEPS.isEmpty()) {
+			SkinLock.release();
+		}
 		OUTBOX.clear();
 		STEPS.clear();
 		waitTicks = 0;
@@ -117,11 +120,17 @@ public final class SkinChannel {
 			return;
 		}
 		if (STEPS.isEmpty()) {
-			String target = OUTBOX.pollFirst();
+			String target = OUTBOX.peekFirst();
 			if (target == null) {
 				return;
 			}
 			buildFrame(target, realMask(mc));
+			// Канал скина общий с чат-колесом: если занят, тип подождёт в очереди
+			if (!SkinLock.tryAcquire(frameMs() + 500)) {
+				STEPS.clear();
+				return;
+			}
+			OUTBOX.pollFirst();
 		}
 		Step step = STEPS.pollFirst();
 		if (step == null) {
@@ -130,6 +139,18 @@ public final class SkinChannel {
 		sendMask(mc, step.mask());
 		Step next = STEPS.peekFirst();
 		waitTicks = next == null ? 0 : next.delay() - 1;
+		if (next == null) {
+			SkinLock.release();
+		}
+	}
+
+	/** Сколько миллисекунд займёт собранный кадр. */
+	private static long frameMs() {
+		long ticks = 0;
+		for (Step st : STEPS) {
+			ticks += st.delay();
+		}
+		return ticks * 50;
 	}
 
 	private static void buildFrame(String target, int realMask) {

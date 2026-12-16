@@ -1,9 +1,9 @@
 # MineDoT (Fabric, Minecraft 26.3)
 
-Немного Dota 2 в Minecraft. Три отдельных клиентских мода: работают на любом сервере, плагины не нужны,
+Немного Dota 2 в Minecraft. Пять отдельных клиентских модов: работают на любом сервере, плагины не нужны,
 каждый можно ставить без остальных. До версии 1.4.0 всё было одним модом Diamond Tips.
 
-Скачать всё вместе (три мода, Fabric API и ресурспак Meat Hook):
+Скачать всё вместе (моды, Fabric API и ресурспак Meat Hook):
 https://github.com/kostyareshetnikov-bot/KOST_MODS/releases/download/minedot-latest/MineDoT.zip
 
 ## MineDoT Tips (`tips/`)
@@ -27,6 +27,18 @@ https://github.com/kostyareshetnikov-bot/KOST_MODS/releases/download/minedot-lat
 Время суток в Minecraft и сколько реального времени осталось до ночи или до утра.
 По умолчанию справа сверху (под значками эффектов), чтобы не перекрываться с Jade.
 `/minedot clock on|off`, `/minedot clock right|center|left`. Настройка в `config/minedot-clock.properties`.
+
+## MineDoT Cooldowns (`cooldowns/`)
+На слотах хотбара и второй руки тёмная шторка перезарядки по часовой стрелке и оставшиеся секунды.
+Для любого предмета с перезарядкой: эндер-жемчуг, плод хоруса, рог, заряд ветра, щит после удара топором.
+`/minedot cooldowns on|off`.
+
+## MineDoT Chat Wheel (`chatwheel/`)
+**G** (меняется в «Управление → Разное») открывает колесо из 8 фраз. Нажал на фразу, и у игроков с этим модом
+над твоей головой появляется пузырь, а слева строка «Ник: фраза». Рядом за ~0,5 с, на любом расстоянии за ~3 с.
+В обычный чат ничего не пишется. Передаётся номер фразы: если друг поменял свои фразы, он увидит свой текст.
+Фразы — в `config/minedot-chatwheel.properties`. `/minedot chatwheel` — список, `/minedot chatwheel <1-8>` — сказать.
+Чат-колесо и типы делят канал (слои скина) и ждут друг друга.
 
 ## Сборка
 Нужен JDK 25. В папке `minedot`: `gradlew build`, готовые `.jar` будут в `tips/build/libs`, `damage/build/libs`, `clock/build/libs`.

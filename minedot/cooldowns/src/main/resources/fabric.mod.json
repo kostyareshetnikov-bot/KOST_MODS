@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "minedot_cooldowns",
+	"version": "${version}",
+	"name": "MineDoT Cooldowns",
+	"description": "Дотовская шторка перезарядки с секундами на хотбаре: эндер-жемчуг, хорус, рог, заряд ветра, щит.",
+	"authors": [
+		"Konstantin Reshetnikov"
+	],
+	"license": "MIT",
+	"icon": "assets/minedot_cooldowns/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.kostya.minedot.cooldowns.MineDoTCooldowns"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"minedot": "*",
+		"diamondtips": "*"
+	}
+}

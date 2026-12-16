@@ -37,7 +37,7 @@ jobs:
           echo "VER=$VER" >> "$GITHUB_ENV"
           OUT=/tmp/pack/MineDoT-$VER
           mkdir -p "$OUT/mods" "$OUT/resourcepacks" /tmp/jars
-          for m in tips damage clock; do
+          for m in tips damage clock cooldowns chatwheel; do
             J=$(ls $m/build/libs/*.jar | grep -v sources | head -1)
             cp "$J" "$OUT/mods/"; cp "$J" /tmp/jars/
           done
@@ -53,7 +53,9 @@ jobs:
                minedot-tips    — типы на 50 алмазов (клавиша J или /tip)
                minedot-damage  — цифры урона
                minedot-clock   — часы день/ночь (/minedot clock right|center|left)
-          3. Из папки mods игры удали старый общий мод: minedot-1.4.x.jar (без tips/damage/clock в имени)
+               minedot-cooldowns — шторка перезарядки с секундами на хотбаре
+               minedot-chatwheel — чат-колесо, клавиша G (фразы видят игроки с этим модом)
+          3. Из папки mods игры удали старые версии MineDoT и общий minedot-1.4.x.jar
              и diamondtips-*.jar, если есть. С ними игра не запустится.
           4. resourcepacks/Meat-Hook-26.3.zip положи в папку resourcepacks и включи в настройках.
              Меч, переименованный на наковальне в «Meat Hook», выглядит как крюк.
