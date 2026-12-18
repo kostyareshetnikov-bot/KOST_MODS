@@ -36,6 +36,10 @@ public class MineDoTCourier implements ClientModInitializer {
 	public static boolean share = true;
 	/** Показывать курьеров других игроков */
 	public static boolean showOthers = true;
+	public static final String SKIN_GHOST = "ghost";
+	public static final String SKIN_CAT = "cat";
+	/** Облик своего курьера: ghost или cat */
+	public static String skin = SKIN_GHOST;
 
 	private static final KeyMapping DELIVER_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.minedot_courier.deliver",
@@ -52,6 +56,7 @@ public class MineDoTCourier implements ClientModInitializer {
 		enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
 		share = Boolean.parseBoolean(p.getProperty("share", "true"));
 		showOthers = Boolean.parseBoolean(p.getProperty("show_others", "true"));
+		skin = SKIN_CAT.equals(p.getProperty("skin", SKIN_GHOST)) ? SKIN_CAT : SKIN_GHOST;
 
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES,
 				Identifier.fromNamespaceAndPath(MOD_ID, "courier_messages"), CourierHud::extract);
@@ -93,6 +98,9 @@ public class MineDoTCourier implements ClientModInitializer {
 									CourierSignal.announceSoon();
 								}, true)))
 								.then(ClientCommands.literal("off").executes(ctx -> set(ctx.getSource(), "Друзья видят твоего курьера", () -> share = false, false))))
+						.then(ClientCommands.literal("skin")
+								.then(ClientCommands.literal(SKIN_GHOST).executes(ctx -> setSkin(ctx.getSource(), SKIN_GHOST)))
+								.then(ClientCommands.literal(SKIN_CAT).executes(ctx -> setSkin(ctx.getSource(), SKIN_CAT))))
 						.then(ClientCommands.literal("others")
 								.then(ClientCommands.literal("on").executes(ctx -> set(ctx.getSource(), "Курьеры других игроков", () -> showOthers = true, true)))
 								.then(ClientCommands.literal("off").executes(ctx -> set(ctx.getSource(), "Курьеры других игроков", () -> showOthers = false, false))))));
@@ -113,14 +121,27 @@ public class MineDoTCourier implements ClientModInitializer {
 		}
 	}
 
+	private static int setSkin(FabricClientCommandSource source, String value) {
+		skin = value;
+		save();
+		CourierSignal.announceSoon();
+		source.sendFeedback(Component.literal("Облик курьера: " + (SKIN_CAT.equals(value) ? "кот" : "призрак")));
+		return 1;
+	}
+
 	private static int set(FabricClientCommandSource source, String what, Runnable change, boolean value) {
 		change.run();
+		save();
+		source.sendFeedback(Component.literal(what + ": " + Shared.onOff(value)));
+		return 1;
+	}
+
+	private static void save() {
 		Properties p = new Properties();
 		p.setProperty("enabled", String.valueOf(enabled));
 		p.setProperty("share", String.valueOf(share));
 		p.setProperty("show_others", String.valueOf(showOthers));
+		p.setProperty("skin", skin);
 		Shared.save(FILE, p);
-		source.sendFeedback(Component.literal(what + ": " + Shared.onOff(value)));
-		return 1;
 	}
 }

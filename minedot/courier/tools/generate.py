@@ -57,6 +57,17 @@ TEXTURES = {
     "buckle": lambda: flat((228, 186, 70), 6),
     "parcel": lambda: flat((190, 150, 98), 6),
     "string": lambda: flat((236, 226, 200), 3),
+    # кот-курьер
+    "fur": lambda: flat((224, 142, 64), 5),
+    "fur_dark": lambda: flat((196, 112, 44), 5),
+    "belly": lambda: flat((248, 226, 190), 3),
+    "ear_in": lambda: flat((240, 164, 170), 3),
+    "nose": lambda: flat((226, 110, 128), 3),
+    "shine": lambda: flat((255, 255, 255), 0),
+    "wing": lambda: flat((246, 248, 252), 3),
+    "wing_shade": lambda: flat((206, 214, 232), 3),
+    "bag": lambda: flat((70, 104, 150), 5),
+    "bag_dark": lambda: flat((46, 70, 108), 4),
 }
 
 # ---------------------------------------------------------------- модель
@@ -140,6 +151,80 @@ def ghost(frame):
     return E
 
 
+def cat(frame):
+    """Круглый летающий кот с почтовой сумкой. Лицо на юг (+Z), сумка на спине (-Z)."""
+    E = []
+    # круглое тело: центральный брусок и «скругления» по сторонам
+    E.append(box([4.5, 5.0, 5.0], [11.5, 11.5, 11.0], "fur"))
+    E.append(box([5.0, 11.5, 5.5], [11.0, 12.25, 10.5], "fur"))
+    E.append(box([5.0, 4.25, 5.5], [11.0, 5.0, 10.5], "fur"))
+    E.append(box([4.0, 6.0, 5.5], [4.5, 10.5, 10.5], "fur"))
+    E.append(box([11.5, 6.0, 5.5], [12.0, 10.5, 10.5], "fur"))
+    E.append(box([5.0, 5.5, 11.0], [11.0, 11.0, 11.5], "fur"))
+    E.append(box([5.0, 5.5, 4.5], [11.0, 11.0, 5.0], "fur"))
+    # тёмная «шапочка» на макушке и светлая мордочка
+    E.append(box([6.0, 12.25, 6.5], [10.0, 12.5, 9.5], "fur_dark"))
+    z = 11.5
+    E.append(box([5.75, 5.5, z], [10.25, 8.75, z + 0.1], "belly"))
+    # уши: прижаты при панике и «смерти»
+    flat_ears = frame in ("panic", "dead")
+    for x0, sign in ((5.0, 1), (9.0, -1)):
+        if flat_ears:
+            rot = {"angle": 45 * -sign, "axis": "z", "origin": [x0 + 1.0, 12.0, 8.0]}
+        else:
+            rot = {"angle": 22.5 * -sign, "axis": "z", "origin": [x0 + 1.0, 12.0, 8.0]}
+        E.append(box([x0, 11.5, 7.0], [x0 + 2.0, 14.0, 9.0], "fur", rot))
+        E.append(box([x0 + 0.5, 11.75, 9.0], [x0 + 1.5, 13.5, 9.1], "ear_in", rot))
+    # глаза
+    if frame == "dead":
+        for cx in (6.75, 9.25):
+            E.append(box([cx - 0.9, 9.0, z], [cx + 0.9, 9.4, z + 0.2], "eye", {"angle": 45, "axis": "z", "origin": [cx, 9.2, z]}))
+            E.append(box([cx - 0.9, 9.0, z], [cx + 0.9, 9.4, z + 0.2], "eye", {"angle": -45, "axis": "z", "origin": [cx, 9.2, z]}))
+    elif frame == "panic":
+        for x0 in (5.75, 8.75):
+            E.append(box([x0, 8.5, z], [x0 + 1.5, 10.5, z + 0.2], "eye"))
+            E.append(box([x0 + 0.25, 9.75, z + 0.2], [x0 + 0.75, 10.25, z + 0.25], "shine"))
+    else:
+        for x0 in (6.0, 9.0):
+            E.append(box([x0, 8.75, z], [x0 + 1.0, 10.25, z + 0.2], "eye"))
+            E.append(box([x0 + 0.1, 9.75, z + 0.2], [x0 + 0.5, 10.15, z + 0.25], "shine"))
+    # нос и рот
+    E.append(box([7.5, 8.0, z + 0.1], [8.5, 8.5, z + 0.25], "nose"))
+    if frame == "panic":
+        E.append(box([7.4, 6.4, z + 0.1], [8.6, 7.6, z + 0.25], "eye"))
+    elif frame != "dead":
+        E.append(box([7.0, 7.4, z + 0.1], [7.75, 7.7, z + 0.2], "fur_dark"))
+        E.append(box([8.25, 7.4, z + 0.1], [9.0, 7.7, z + 0.2], "fur_dark"))
+    # усы
+    for y in (7.6, 8.2):
+        E.append(box([3.0, y, 10.8], [5.0, y + 0.15, 10.95], "belly"))
+        E.append(box([11.0, y, 10.8], [13.0, y + 0.15, 10.95], "belly"))
+    # крылышки по бокам: машут между кадрами
+    wing_angle = {"idle_a": 22.5, "idle_b": -22.5, "panic": 45, "carry": 22.5, "dead": -45}[frame]
+    E.append(box([1.0, 8.5, 6.0], [4.0, 10.0, 9.0], "wing", {"angle": wing_angle, "axis": "z", "origin": [4.0, 9.25, 7.5]}))
+    E.append(box([1.5, 7.75, 6.25], [4.0, 8.5, 8.5], "wing_shade", {"angle": wing_angle, "axis": "z", "origin": [4.0, 9.25, 7.5]}))
+    E.append(box([12.0, 8.5, 6.0], [15.0, 10.0, 9.0], "wing", {"angle": -wing_angle, "axis": "z", "origin": [12.0, 9.25, 7.5]}))
+    E.append(box([12.0, 7.75, 6.25], [14.5, 8.5, 8.5], "wing_shade", {"angle": -wing_angle, "axis": "z", "origin": [12.0, 9.25, 7.5]}))
+    # хвост сзади снизу, загнут вверх
+    tail = {"idle_a": 22.5, "idle_b": -22.5, "panic": 0, "carry": 22.5, "dead": 0}[frame]
+    E.append(box([7.25, 5.0, 2.0], [8.75, 6.5, 4.5], "fur", {"angle": tail, "axis": "z", "origin": [8.0, 5.75, 4.5]}))
+    E.append(box([7.25, 6.5, 1.75], [8.75, 8.5, 3.25], "fur_dark", {"angle": tail, "axis": "z", "origin": [8.0, 5.75, 4.5]}))
+    # почтовая сумка на спине и ремень через плечо
+    E.append(box([5.5, 6.5, 3.5], [10.5, 10.5, 4.5], "bag"))
+    E.append(box([5.5, 9.0, 3.25], [10.5, 10.75, 3.5], "bag_dark"))
+    E.append(box([7.5, 8.5, 3.1], [8.5, 9.25, 3.25], "buckle"))
+    E.append(box([9.25, 11.5, 4.25], [10.0, 12.3, 10.75], "bag_dark"))
+    # посылка над головой в лапках
+    if frame == "carry":
+        E.append(box([5.5, 14.0, 6.0], [10.5, 17.0, 10.0], "parcel"))
+        E.append(box([7.6, 14.0, 5.9], [8.4, 17.1, 10.1], "string"))
+        E.append(box([5.4, 15.1, 7.6], [10.6, 15.9, 8.4], "string"))
+        E.append(box([5.0, 12.25, 9.5], [6.0, 14.25, 10.5], "fur"))
+        E.append(box([10.0, 12.25, 9.5], [11.0, 14.25, 10.5], "fur"))
+    return E
+
+
+SKINS = {"courier": ghost, "cat": cat}
 FRAMES = ["idle_a", "idle_b", "panic", "carry", "dead"]
 
 
@@ -148,14 +233,18 @@ def main():
         fn().save(out("textures", "item", "courier", name + ".png"))
     textures = {k: f"{NS}:item/courier/{k}" for k in TEXTURES}
     textures["particle"] = f"{NS}:item/courier/ghost"
-    for frame in FRAMES:
-        write_json(f"models/item/courier_{frame}.json", {
-            "textures": textures,
-            "elements": ghost(frame),
-        })
-        write_json(f"items/courier_{frame}.json", {
-            "model": {"type": "minecraft:model", "model": f"{NS}:item/courier_{frame}"}
-        })
+    for prefix, build in SKINS.items():
+        tex = dict(textures)
+        if prefix == "cat":
+            tex["particle"] = f"{NS}:item/courier/fur"
+        for frame in FRAMES:
+            write_json(f"models/item/{prefix}_{frame}.json", {
+                "textures": tex,
+                "elements": build(frame),
+            })
+            write_json(f"items/{prefix}_{frame}.json", {
+                "model": {"type": "minecraft:model", "model": f"{NS}:item/{prefix}_{frame}"}
+            })
     print("frames:", ", ".join(FRAMES))
 
 

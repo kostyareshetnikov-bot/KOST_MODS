@@ -28,7 +28,8 @@ import net.minecraft.world.entity.player.PlayerModelPart;
  *
  * Ближняя часть (~0,8 с, кто тебя видит): 4 символа, шапка — такт: [42][53][что][проверка].
  * Дальняя часть (через таб, все на сервере): синхро-пауза 45 тиков и две паузы:
- * «что» (5 или 10 тиков) и проверка (10 или 5 тиков — сумма всегда 15).
+ * «что» (5, 10 или 15 тиков) и проверка (до суммы 20 тиков).
+ * Что: 1 — есть курьер-призрак, 2 — доставка, 3 — есть курьер-кот.
  * Метки и паузы отличаются от типов ([42][21], 27 тиков) и чат-колеса ([42][37], 36 тиков).
  *
  * Когда шлём: через 5 с после входа, когда на сервер кто-то зашёл, раз в 5 минут и при доставке.
@@ -39,6 +40,10 @@ final class CourierSignal {
 
 	static final int PRESENT = 1;
 	static final int DELIVER = 2;
+	/** «У меня есть курьер» в облике кота */
+	static final int PRESENT_CAT = 3;
+	/** Сумма двух дальних пауз в единицах GAP_UNIT: «что» + проверка */
+	private static final int FAR_SUM = 4;
 
 	private static final int HAT = 1 << 6;
 	private static final int DATA = 0x3F;
@@ -127,8 +132,8 @@ final class CourierSignal {
 		lastTabSize = tabSize;
 		if (tickCounter >= nextAnnounce) {
 			nextAnnounce = tickCounter + PERIOD_TICKS;
-			if (!OUTBOX.contains(PRESENT)) {
-				queue(PRESENT);
+			if (!OUTBOX.contains(PRESENT) && !OUTBOX.contains(PRESENT_CAT)) {
+				queue(presentCode());
 			}
 		}
 
@@ -196,7 +201,7 @@ final class CourierSignal {
 		hat ^= HAT;
 		STEPS.addLast(new Step(GAP_UNIT * what, base | hat));
 		hat ^= HAT;
-		STEPS.addLast(new Step(GAP_UNIT * (3 - what), base | hat));
+		STEPS.addLast(new Step(GAP_UNIT * (FAR_SUM - what), base | hat));
 		STEPS.addLast(new Step(10, realMask));
 	}
 
@@ -218,8 +223,28 @@ final class CourierSignal {
 
 	// ================= приём =================
 
+	private static boolean known(int what) {
+		return what == PRESENT || what == DELIVER || what == PRESENT_CAT;
+	}
+
+	private static int presentCode() {
+		return MineDoTCourier.SKIN_CAT.equals(MineDoTCourier.skin) ? PRESENT_CAT : PRESENT;
+	}
+
+	/** Облик курьера другого игрока: пока не узнали — призрак. */
+	static String skinOf(UUID id) {
+		return SKINS.getOrDefault(id, MineDoTCourier.SKIN_GHOST);
+	}
+
+	private static final Map<UUID, String> SKINS = new HashMap<>();
+
 	private static void received(UUID id, int what, boolean near) {
 		OWNERS.add(id);
+		if (what == PRESENT) {
+			SKINS.put(id, MineDoTCourier.SKIN_GHOST);
+		} else if (what == PRESENT_CAT) {
+			SKINS.put(id, MineDoTCourier.SKIN_CAT);
+		}
 		if (what == DELIVER) {
 			if (near) {
 				FAR_WAIT.add(id);
@@ -251,7 +276,7 @@ final class CourierSignal {
 			}
 			if (h.size() == 4 && h.get(0) == START_A && h.get(1) == START_B) {
 				int what = h.get(2);
-				if ((what == PRESENT || what == DELIVER) && h.get(3) == check(what)) {
+				if (known(what) && h.get(3) == check(what)) {
 					h.clear();
 					received(id, what, true);
 				}
@@ -288,13 +313,13 @@ final class CourierSignal {
 			Long syncTick = syncAt.remove(id);
 			if (syncTick != null) {
 				int what = Math.round(gap / (float) GAP_UNIT);
-				if (what == PRESENT || what == DELIVER) {
+				if (known(what)) {
 					FAR_WHAT.put(id, what);
 				}
 				continue;
 			}
 			Integer what = FAR_WHAT.remove(id);
-			if (what != null && Math.round(gap / (float) GAP_UNIT) == 3 - what) {
+			if (what != null && Math.round(gap / (float) GAP_UNIT) == FAR_SUM - what) {
 				received(id, what, false);
 			}
 		}

@@ -53,6 +53,7 @@ final class Courier {
 	private int age = RANDOM.nextInt(100);
 	private float lastHealth = -1;
 	private String frame = "";
+	private String skin = "";
 	private Vec3 fleeDir = Vec3.ZERO;
 
 	Courier(Player owner, boolean mine) {
@@ -168,9 +169,15 @@ final class Courier {
 			double bob = state == State.DEAD ? 0 : Math.sin(age * 0.15) * 0.08;
 			entity.setPos(pos.x, pos.y + bob, pos.z);
 			entity.setYRot(yaw + MODEL_YAW_OFFSET);
+			String wantSkin = mine ? MineDoTCourier.skin : CourierSignal.skinOf(owner.getUUID());
+			if (!wantSkin.equals(skin)) {
+				skin = wantSkin;
+				frame = "";
+				brightness(entity, MineDoTCourier.SKIN_GHOST.equals(skin));
+			}
 			if (!wanted.equals(frame)) {
 				frame = wanted;
-				setModel(entity, frame);
+				setModel(entity, skin, frame);
 			}
 		}
 		return true;
@@ -204,10 +211,10 @@ final class Courier {
 			e.setId(nextId--);
 			e.setPos(pos.x, pos.y, pos.z);
 			e.setYRot(yaw + MODEL_YAW_OFFSET);
-			brightness(e);
 			level.addEntity(e);
 			entity = e;
 			frame = "";
+			skin = "";
 		} catch (RuntimeException ex) {
 			LOGGER.warn("Не удалось создать курьера", ex);
 			entity = null;
@@ -248,13 +255,14 @@ final class Courier {
 		}
 	}
 
-	private static void setModel(Display.ItemDisplay e, String frame) {
+	private static void setModel(Display.ItemDisplay e, String skin, String frame) {
 		prepareReflection();
 		if (setItemStack == null) {
 			return;
 		}
 		ItemStack stack = new ItemStack(Items.PAPER);
-		stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(MineDoTCourier.MOD_ID, "courier_" + frame));
+		stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(MineDoTCourier.MOD_ID,
+				(MineDoTCourier.SKIN_CAT.equals(skin) ? "cat_" : "courier_") + frame));
 		try {
 			setItemStack.invoke(e, stack);
 		} catch (ReflectiveOperationException ex) {
@@ -262,11 +270,11 @@ final class Courier {
 		}
 	}
 
-	/** Призрак слегка светится: полная яркость, видно и ночью, и в пещере. */
-	private static void brightness(Display.ItemDisplay e) {
+	/** Призрак светится (полная яркость, видно и ночью, и в пещере), кот освещается как всё вокруг. */
+	private static void brightness(Display.ItemDisplay e, boolean glow) {
 		prepareReflection();
 		if (brightnessId != null) {
-			e.getEntityData().set(brightnessId, (15 << 4) | (15 << 20));
+			e.getEntityData().set(brightnessId, glow ? (15 << 4) | (15 << 20) : -1);
 		}
 	}
 }

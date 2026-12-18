@@ -51,7 +51,7 @@ https://github.com/kostyareshetnikov-bot/KOST_MODS/releases/download/minedot-lat
 - Тебя ударили — паникует и удирает. Ты погиб — погибает и он, возрождается через минуту.
 - Игроки с этим модом видят твоего курьера: сигнал идёт через слои скина (короткое мигание) при входе,
   когда кто-то заходит на сервер, раз в 5 минут и при доставке. Видно его тем, кто видит тебя.
-- `/minedot courier on|off|deliver`, `/minedot courier share on|off`, `/minedot courier others on|off`.
+- `/minedot courier on|off|deliver`, `/minedot courier skin ghost|cat` (облик: призрак или кот), `/minedot courier share on|off`, `/minedot courier others on|off`.
 Модель рисуется генератором `courier/tools/generate.py`.
 
 ## Сборка

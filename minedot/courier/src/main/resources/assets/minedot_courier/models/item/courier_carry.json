@@ -9,6 +9,16 @@
     "buckle": "minedot_courier:item/courier/buckle",
     "parcel": "minedot_courier:item/courier/parcel",
     "string": "minedot_courier:item/courier/string",
+    "fur": "minedot_courier:item/courier/fur",
+    "fur_dark": "minedot_courier:item/courier/fur_dark",
+    "belly": "minedot_courier:item/courier/belly",
+    "ear_in": "minedot_courier:item/courier/ear_in",
+    "nose": "minedot_courier:item/courier/nose",
+    "shine": "minedot_courier:item/courier/shine",
+    "wing": "minedot_courier:item/courier/wing",
+    "wing_shade": "minedot_courier:item/courier/wing_shade",
+    "bag": "minedot_courier:item/courier/bag",
+    "bag_dark": "minedot_courier:item/courier/bag_dark",
     "particle": "minedot_courier:item/courier/ghost"
   },
   "elements": [
