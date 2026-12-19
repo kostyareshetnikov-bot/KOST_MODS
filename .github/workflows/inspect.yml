@@ -16,19 +16,14 @@ jobs:
       - name: dump
         run: |
           JARS=$(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep -iv sources)
-          for c in net.minecraft.client.gui.screens.Screen \
-                   net.minecraft.client.gui.components.AbstractWidget \
-                   net.minecraft.client.gui.components.AbstractButton \
-                   net.minecraft.client.gui.components.Button \
-                   net.minecraft.client.gui.components.events.GuiEventListener \
-                   net.minecraft.client.input.MouseButtonEvent \
-                   net.minecraft.client.gui.screens.DeathScreen; do
-            for j in $JARS; do
-              p=$(echo $c | tr . /).class
-              if unzip -l "$j" "$p" >/dev/null 2>&1; then
-                echo "===== $c"
-                javap -p -cp "$j" $c || true
-                break
-              fi
-            done
+          for j in $JARS; do
+            if unzip -l "$j" net/minecraft/client/gui/components/AbstractButton.class >/dev/null 2>&1; then
+              echo "===== AB render"; javap -p -c -cp "$j" net.minecraft.client.gui.components.AbstractButton | sed -n '/extractWidgetRenderState/,/^$/p'
+              echo "===== Plain"; unzip -l "$j" 'net/minecraft/client/gui/components/Button*'
+              javap -p -c -cp "$j" 'net.minecraft.client.gui.components.Button$Plain' | sed -n '/extractContents/,/^$/p'
+              echo "===== Death init"; javap -p -c -cp "$j" net.minecraft.client.gui.screens.DeathScreen | sed -n '/protected void init/,/^$/p'
+              echo "===== Death lambdas"; javap -p -c -cp "$j" net.minecraft.client.gui.screens.DeathScreen | sed -n '/lambda\$init\$0/,/^$/p'
+              echo "===== Death extract"; javap -p -c -cp "$j" net.minecraft.client.gui.screens.DeathScreen | sed -n '/public void extractRenderState/,/^$/p'
+              break
+            fi
           done
