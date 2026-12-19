@@ -42,8 +42,14 @@ final class CourierSignal {
 	static final int DELIVER = 2;
 	/** «У меня есть курьер» в облике кота */
 	static final int PRESENT_CAT = 3;
-	/** Сумма двух дальних пауз в единицах GAP_UNIT: «что» + проверка */
-	private static final int FAR_SUM = 4;
+	/** «У меня есть курьер» в наземном режиме: призрак и кот */
+	static final int PRESENT_GHOST_GROUND = 4;
+	static final int PRESENT_CAT_GROUND = 5;
+	/**
+	 * Сумма двух дальних пауз в единицах GAP_UNIT: «что» + проверка. С шагом 4 тика самая длинная пауза
+	 * 20 тиков — меньше синхро-пауз всех каналов (типы 24–31, чат 33–40, курьер 42–48).
+	 */
+	private static final int FAR_SUM = 6;
 
 	private static final int HAT = 1 << 6;
 	private static final int DATA = 0x3F;
@@ -53,7 +59,7 @@ final class CourierSignal {
 	private static final int SYNC_GAP = 45;
 	private static final int SYNC_MIN = 42;
 	private static final int SYNC_MAX = 48;
-	private static final int GAP_UNIT = 5;
+	private static final int GAP_UNIT = 4;
 
 	private static final int FIRST_DELAY_TICKS = 100;
 	private static final int PERIOD_TICKS = 5 * 60 * 20;
@@ -132,7 +138,7 @@ final class CourierSignal {
 		lastTabSize = tabSize;
 		if (tickCounter >= nextAnnounce) {
 			nextAnnounce = tickCounter + PERIOD_TICKS;
-			if (!OUTBOX.contains(PRESENT) && !OUTBOX.contains(PRESENT_CAT)) {
+			if (OUTBOX.stream().noneMatch(CourierSignal::isPresent)) {
 				queue(presentCode());
 			}
 		}
@@ -224,17 +230,32 @@ final class CourierSignal {
 	// ================= приём =================
 
 	private static boolean known(int what) {
-		return what == PRESENT || what == DELIVER || what == PRESENT_CAT;
+		return what == DELIVER || isPresent(what);
+	}
+
+	private static boolean isPresent(int what) {
+		return what == PRESENT || what == PRESENT_CAT || what == PRESENT_GHOST_GROUND || what == PRESENT_CAT_GROUND;
 	}
 
 	private static int presentCode() {
-		return MineDoTCourier.SKIN_CAT.equals(MineDoTCourier.skin) ? PRESENT_CAT : PRESENT;
+		boolean cat = MineDoTCourier.SKIN_CAT.equals(MineDoTCourier.skin);
+		if (MineDoTCourier.ground) {
+			return cat ? PRESENT_CAT_GROUND : PRESENT_GHOST_GROUND;
+		}
+		return cat ? PRESENT_CAT : PRESENT;
 	}
 
 	/** Облик курьера другого игрока: пока не узнали — призрак. */
 	static String skinOf(UUID id) {
 		return SKINS.getOrDefault(id, MineDoTCourier.SKIN_GHOST);
 	}
+
+	/** Ходит ли курьер другого игрока по земле: пока не узнали — летает. */
+	static boolean groundOf(UUID id) {
+		return GROUND.contains(id);
+	}
+
+	private static final Set<UUID> GROUND = new HashSet<>();
 
 	private static final Map<UUID, String> SKINS = new HashMap<>();
 
@@ -244,6 +265,17 @@ final class CourierSignal {
 			SKINS.put(id, MineDoTCourier.SKIN_GHOST);
 		} else if (what == PRESENT_CAT) {
 			SKINS.put(id, MineDoTCourier.SKIN_CAT);
+		} else if (what == PRESENT_GHOST_GROUND) {
+			SKINS.put(id, MineDoTCourier.SKIN_GHOST);
+		} else if (what == PRESENT_CAT_GROUND) {
+			SKINS.put(id, MineDoTCourier.SKIN_CAT);
+		}
+		if (isPresent(what)) {
+			if (what == PRESENT_GHOST_GROUND || what == PRESENT_CAT_GROUND) {
+				GROUND.add(id);
+			} else {
+				GROUND.remove(id);
+			}
 		}
 		if (what == DELIVER) {
 			if (near) {

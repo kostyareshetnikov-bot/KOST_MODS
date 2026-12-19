@@ -152,7 +152,12 @@ def ghost(frame):
 
 
 def cat(frame):
-    """Круглый летающий кот с почтовой сумкой. Лицо на юг (+Z), сумка на спине (-Z)."""
+    """Круглый кот с почтовой сумкой. Лицо на юг (+Z), сумка на спине (-Z).
+    Кадры ground_*: наземный режим — лапки, крылья сложены, кот скачет вприпрыжку."""
+    ground = frame.startswith("ground")
+    pose = frame
+    if ground:
+        frame = "idle_a"
     E = []
     # круглое тело: центральный брусок и «скругления» по сторонам
     E.append(box([4.5, 5.0, 5.0], [11.5, 11.5, 11.0], "fur"))
@@ -200,13 +205,30 @@ def cat(frame):
         E.append(box([3.0, y, 10.8], [5.0, y + 0.15, 10.95], "belly"))
         E.append(box([11.0, y, 10.8], [13.0, y + 0.15, 10.95], "belly"))
     # крылышки по бокам: машут между кадрами
-    wing_angle = {"idle_a": 22.5, "idle_b": -22.5, "panic": 45, "carry": 22.5, "dead": -45}[frame]
-    E.append(box([1.0, 8.5, 6.0], [4.0, 10.0, 9.0], "wing", {"angle": wing_angle, "axis": "z", "origin": [4.0, 9.25, 7.5]}))
-    E.append(box([1.5, 7.75, 6.25], [4.0, 8.5, 8.5], "wing_shade", {"angle": wing_angle, "axis": "z", "origin": [4.0, 9.25, 7.5]}))
-    E.append(box([12.0, 8.5, 6.0], [15.0, 10.0, 9.0], "wing", {"angle": -wing_angle, "axis": "z", "origin": [12.0, 9.25, 7.5]}))
-    E.append(box([12.0, 7.75, 6.25], [14.5, 8.5, 8.5], "wing_shade", {"angle": -wing_angle, "axis": "z", "origin": [12.0, 9.25, 7.5]}))
+    if ground:
+        # крылья сложены вдоль боков
+        E.append(box([3.5, 8.0, 5.75], [4.0, 10.0, 9.25], "wing"))
+        E.append(box([12.0, 8.0, 5.75], [12.5, 10.0, 9.25], "wing"))
+        E.append(box([3.5, 7.5, 6.25], [4.0, 8.0, 8.75], "wing_shade"))
+        E.append(box([12.0, 7.5, 6.25], [12.5, 8.0, 8.75], "wing_shade"))
+    else:
+        wing_angle = {"idle_a": 22.5, "idle_b": -22.5, "panic": 45, "carry": 22.5, "dead": -45}[frame]
+        E.append(box([1.0, 8.5, 6.0], [4.0, 10.0, 9.0], "wing", {"angle": wing_angle, "axis": "z", "origin": [4.0, 9.25, 7.5]}))
+        E.append(box([1.5, 7.75, 6.25], [4.0, 8.5, 8.5], "wing_shade", {"angle": wing_angle, "axis": "z", "origin": [4.0, 9.25, 7.5]}))
+        E.append(box([12.0, 8.5, 6.0], [15.0, 10.0, 9.0], "wing", {"angle": -wing_angle, "axis": "z", "origin": [12.0, 9.25, 7.5]}))
+        E.append(box([12.0, 7.75, 6.25], [14.5, 8.5, 8.5], "wing_shade", {"angle": -wing_angle, "axis": "z", "origin": [12.0, 9.25, 7.5]}))
+    if ground:
+        # лапки: в прыжке передние вытянуты вперёд, задние назад
+        jump = pose == "ground_jump"
+        for x0 in (5.5, 9.0):
+            for z0, sign in ((9.0, -1), (5.5, 1)):
+                rot = {"angle": 45 * sign, "axis": "x", "origin": [x0 + 0.75, 4.75, z0 + 0.75]} if jump else None
+                E.append(box([x0, 3.0, z0], [x0 + 1.5, 4.75, z0 + 1.5], "fur", rot))
+                E.append(box([x0, 3.0, z0 + 1.5 - 0.1 if z0 > 8 else z0], [x0 + 1.5, 3.6, z0 + 1.5 if z0 > 8 else z0 + 0.1], "belly", rot))
     # хвост сзади снизу, загнут вверх
     tail = {"idle_a": 22.5, "idle_b": -22.5, "panic": 0, "carry": 22.5, "dead": 0}[frame]
+    if ground:
+        tail = {"ground_a": 22.5, "ground_b": -22.5, "ground_jump": 0}[pose]
     E.append(box([7.25, 5.0, 2.0], [8.75, 6.5, 4.5], "fur", {"angle": tail, "axis": "z", "origin": [8.0, 5.75, 4.5]}))
     E.append(box([7.25, 6.5, 1.75], [8.75, 8.5, 3.25], "fur_dark", {"angle": tail, "axis": "z", "origin": [8.0, 5.75, 4.5]}))
     # почтовая сумка на спине и ремень через плечо
@@ -226,6 +248,8 @@ def cat(frame):
 
 SKINS = {"courier": ghost, "cat": cat}
 FRAMES = ["idle_a", "idle_b", "panic", "carry", "dead"]
+# дополнительные кадры наземного режима: у призрака их нет, он просто парит низко
+EXTRA_FRAMES = {"cat": ["ground_a", "ground_b", "ground_jump"]}
 
 
 def main():
@@ -237,7 +261,7 @@ def main():
         tex = dict(textures)
         if prefix == "cat":
             tex["particle"] = f"{NS}:item/courier/fur"
-        for frame in FRAMES:
+        for frame in FRAMES + EXTRA_FRAMES.get(prefix, []):
             write_json(f"models/item/{prefix}_{frame}.json", {
                 "textures": tex,
                 "elements": build(frame),

@@ -40,6 +40,8 @@ public class MineDoTCourier implements ClientModInitializer {
 	public static final String SKIN_CAT = "cat";
 	/** Облик своего курьера: ghost или cat */
 	public static String skin = SKIN_GHOST;
+	/** Наземный режим: курьер идёт по земле, взлетает сам в воде, лаве, на элитрах и в полёте */
+	public static boolean ground = false;
 
 	private static final KeyMapping DELIVER_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.minedot_courier.deliver",
@@ -57,6 +59,7 @@ public class MineDoTCourier implements ClientModInitializer {
 		share = Boolean.parseBoolean(p.getProperty("share", "true"));
 		showOthers = Boolean.parseBoolean(p.getProperty("show_others", "true"));
 		skin = SKIN_CAT.equals(p.getProperty("skin", SKIN_GHOST)) ? SKIN_CAT : SKIN_GHOST;
+		ground = "ground".equals(p.getProperty("mode", "fly"));
 
 		HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES,
 				Identifier.fromNamespaceAndPath(MOD_ID, "courier_messages"), CourierHud::extract);
@@ -98,6 +101,9 @@ public class MineDoTCourier implements ClientModInitializer {
 									CourierSignal.announceSoon();
 								}, true)))
 								.then(ClientCommands.literal("off").executes(ctx -> set(ctx.getSource(), "Друзья видят твоего курьера", () -> share = false, false))))
+						.then(ClientCommands.literal("mode")
+								.then(ClientCommands.literal("ground").executes(ctx -> setMode(ctx.getSource(), true)))
+								.then(ClientCommands.literal("fly").executes(ctx -> setMode(ctx.getSource(), false))))
 						.then(ClientCommands.literal("skin")
 								.then(ClientCommands.literal(SKIN_GHOST).executes(ctx -> setSkin(ctx.getSource(), SKIN_GHOST)))
 								.then(ClientCommands.literal(SKIN_CAT).executes(ctx -> setSkin(ctx.getSource(), SKIN_CAT))))
@@ -121,6 +127,14 @@ public class MineDoTCourier implements ClientModInitializer {
 		}
 	}
 
+	private static int setMode(FabricClientCommandSource source, boolean value) {
+		ground = value;
+		save();
+		CourierSignal.announceSoon();
+		source.sendFeedback(Component.literal("Режим курьера: " + (value ? "по земле" : "в полёте")));
+		return 1;
+	}
+
 	private static int setSkin(FabricClientCommandSource source, String value) {
 		skin = value;
 		save();
@@ -142,6 +156,7 @@ public class MineDoTCourier implements ClientModInitializer {
 		p.setProperty("share", String.valueOf(share));
 		p.setProperty("show_others", String.valueOf(showOthers));
 		p.setProperty("skin", skin);
+		p.setProperty("mode", ground ? "ground" : "fly");
 		Shared.save(FILE, p);
 	}
 }

@@ -8,6 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.resources.Identifier;
@@ -19,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Один курьер: клиентская «витрина предмета» с моделью призрака, которую сервер не видит.
@@ -55,6 +58,19 @@ final class Courier {
 	private String frame = "";
 	private String skin = "";
 	private Vec3 fleeDir = Vec3.ZERO;
+
+	// Наземный режим
+	/** Насколько центр модели выше земли: у кота лапки на 5/16 ниже центра, призрак парит низко. */
+	private static final double CAT_LIFT = 5.0 / 16.0;
+	private static final double GHOST_LIFT = 0.45;
+	/** Дальше этого курьер не бежит, а догоняет хозяина прыжком-телепортом. */
+	private static final double CATCH_UP_DISTANCE = 12.0;
+	private double groundBase = Double.NaN;
+	private double hopPhase = 0;
+	private double hopHeight = 0;
+	private int ownerAirTicks = 0;
+	private int stuckTicks = 0;
+	private boolean walking = false;
 
 	Courier(Player owner, boolean mine) {
 		this.owner = owner;
@@ -101,8 +117,15 @@ final class Courier {
 		String wanted = "idle_" + ((age / 5) % 2 == 0 ? "a" : "b");
 		switch (state) {
 			case FOLLOW -> {
-				pos = pos.add(followTarget().subtract(pos).scale(0.25));
-				yaw = Mth.rotLerp(0.3F, yaw, owner.getYRot());
+				if (groundMode() && !needsFlight(level)) {
+					wanted = followOnGround(level);
+				} else {
+					groundBase = Double.NaN;
+					walking = false;
+					hopHeight = 0;
+					pos = pos.add(followTarget().subtract(pos).scale(0.25));
+					yaw = Mth.rotLerp(0.3F, yaw, owner.getYRot());
+				}
 				if (carryTicks > 0) {
 					carryTicks--;
 					wanted = "carry";
@@ -167,6 +190,10 @@ final class Courier {
 		ensureEntity(level);
 		if (entity != null) {
 			double bob = state == State.DEAD ? 0 : Math.sin(age * 0.15) * 0.08;
+			if (walking) {
+				// на земле кот не покачивается (он прыгает), призрак покачивается чуть-чуть
+				bob = isCat() ? 0 : bob * 0.4;
+			}
 			entity.setPos(pos.x, pos.y + bob, pos.z);
 			entity.setYRot(yaw + MODEL_YAW_OFFSET);
 			String wantSkin = mine ? MineDoTCourier.skin : CourierSignal.skinOf(owner.getUUID());
@@ -188,8 +215,121 @@ final class Courier {
 	}
 
 	private void setState(State s) {
+		if (s != State.FOLLOW) {
+			walking = false;
+			hopHeight = 0;
+			groundBase = Double.NaN;
+		}
 		state = s;
 		stateTicks = 0;
+	}
+
+	private boolean isCat() {
+		String s = mine ? MineDoTCourier.skin : CourierSignal.skinOf(owner.getUUID());
+		return MineDoTCourier.SKIN_CAT.equals(s);
+	}
+
+	private boolean groundMode() {
+		return mine ? MineDoTCourier.ground : CourierSignal.groundOf(owner.getUUID());
+	}
+
+	/**
+	 * Когда по земле не пройти, курьер сам взлетает: хозяин в воде или лаве, на элитрах, верхом,
+	 * давно в воздухе (летит в творческом или падает), или под курьером вода.
+	 */
+	private boolean needsFlight(ClientLevel level) {
+		ownerAirTicks = owner.onGround() ? 0 : ownerAirTicks + 1;
+		if (owner.isInWater() || owner.isInLava() || owner.isFallFlying() || owner.isPassenger() || ownerAirTicks > 20) {
+			return true;
+		}
+		BlockPos here = BlockPos.containing(pos.x, pos.y - 0.2, pos.z);
+		return !level.getFluidState(here).isEmpty();
+	}
+
+	/**
+	 * Шаг по земле: идём к месту за спиной хозяина, высоту берём по блокам под курьером
+	 * (на ступеньку в блок он запрыгивает). Кот скачет вприпрыжку, призрак плывёт низко над землёй.
+	 * @return кадр модели
+	 */
+	private String followOnGround(ClientLevel level) {
+		float ownerYaw = owner.getYRot();
+		Vec3 back = Vec3.directionFromRotation(0, ownerYaw + 180);
+		Vec3 right = Vec3.directionFromRotation(0, ownerYaw + 90);
+		Vec3 target = owner.position().add(back.scale(1.3)).add(right.scale(0.8));
+
+		double dx = target.x - pos.x;
+		double dz = target.z - pos.z;
+		double dist = Math.sqrt(dx * dx + dz * dz);
+		boolean cat = isCat();
+		double lift = cat ? CAT_LIFT : GHOST_LIFT;
+
+		// Слишком далеко, сильно выше/ниже или застрял — догоняет прыжком
+		stuckTicks = dist > 3.0 ? stuckTicks + 1 : 0;
+		if (dist > CATCH_UP_DISTANCE || Math.abs(owner.getY() - (pos.y - lift)) > 5 || stuckTicks > 60) {
+			pos = new Vec3(target.x, owner.getY() + lift, target.z);
+			groundBase = owner.getY();
+			stuckTicks = 0;
+			dist = 0;
+			dx = 0;
+			dz = 0;
+		}
+
+		walking = dist > 0.5;
+		double x = pos.x;
+		double z = pos.z;
+		if (dist > 1.0E-3) {
+			double step = walking ? Math.min(0.33, dist * 0.22) : dist * 0.08;
+			x += dx / dist * step;
+			z += dz / dist * step;
+		}
+
+		double ground = groundY(level, x, z, owner.getY());
+		if (Double.isNaN(ground)) {
+			ground = owner.getY();
+		}
+		if (Double.isNaN(groundBase)) {
+			groundBase = pos.y - lift;
+		}
+		// вверх на ступеньку — быстро, вниз — мягче
+		groundBase += (ground - groundBase) * (ground > groundBase ? 0.6 : 0.35);
+
+		if (cat && walking) {
+			hopPhase += 0.42;
+			hopHeight = Math.abs(Math.sin(hopPhase)) * 0.45;
+		} else {
+			hopPhase = 0;
+			hopHeight *= 0.6;
+		}
+		pos = new Vec3(x, groundBase + lift + hopHeight, z);
+
+		// смотрит, куда идёт; стоя — туда же, куда хозяин
+		if (walking) {
+			float moveYaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+			yaw = Mth.rotLerp(0.35F, yaw, moveYaw);
+		} else {
+			yaw = Mth.rotLerp(0.2F, yaw, ownerYaw);
+		}
+
+		if (!cat) {
+			return "idle_" + ((age / 5) % 2 == 0 ? "a" : "b");
+		}
+		if (hopHeight > 0.12) {
+			return "ground_jump";
+		}
+		return walking ? "ground_a" : "ground_" + ((age / 12) % 2 == 0 ? "a" : "b");
+	}
+
+	/** Верх первого твёрдого блока под точкой, начиная чуть выше ног хозяина; NaN — под ногами пропасть. */
+	private static double groundY(ClientLevel level, double x, double z, double ownerY) {
+		int top = Mth.floor(ownerY + 1.5);
+		for (int y = top; y >= top - 7; y--) {
+			BlockPos bp = BlockPos.containing(x, y, z);
+			VoxelShape shape = level.getBlockState(bp).getCollisionShape(level, bp);
+			if (!shape.isEmpty()) {
+				return y + shape.max(Direction.Axis.Y);
+			}
+		}
+		return Double.NaN;
 	}
 
 	/** За плечом хозяина: чуть сзади, справа и выше головы. */
