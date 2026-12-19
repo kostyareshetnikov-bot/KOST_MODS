@@ -38,7 +38,8 @@ final class Courier {
 	private static final int AWAY_TICKS = 120;
 	private static final int BACK_TICKS = 50;
 	private static final int CARRY_TICKS = 60;
-	private static final int PANIC_TICKS = 80;
+	/** Сколько держится испуганное лицо после удара по хозяину. */
+	private static final int PANIC_TICKS = 40;
 	private static final int DEAD_TICKS = 60;
 	/** Как в доте: курьер возрождается не сразу. */
 	static final int RESPAWN_TICKS = 60 * 20;
@@ -57,7 +58,7 @@ final class Courier {
 	private float lastHealth = -1;
 	private String frame = "";
 	private String skin = "";
-	private Vec3 fleeDir = Vec3.ZERO;
+	private int panicTicks = 0;
 
 	// Наземный режим
 	/** Насколько центр модели выше земли: у кота лапки на 5/16 ниже центра, призрак парит низко. */
@@ -105,12 +106,10 @@ final class Courier {
 				CourierHud.show("Ваш курьер погиб", 0xFFFF5A4A);
 			}
 		}
-		// Хозяина ударили — паника
+		// Хозяина ударили — испуг: только лицо, курьер остаётся рядом
 		float health = owner.getHealth();
-		if (lastHealth >= 0 && health < lastHealth - 0.05F && (state == State.FOLLOW)) {
-			setState(State.PANIC);
-			Vec3 away = pos.subtract(owner.position()).multiply(1, 0, 1);
-			fleeDir = away.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : away.normalize();
+		if (lastHealth >= 0 && health < lastHealth - 0.05F && state == State.FOLLOW) {
+			panicTicks = PANIC_TICKS;
 		}
 		lastHealth = health;
 
@@ -129,6 +128,10 @@ final class Courier {
 				if (carryTicks > 0) {
 					carryTicks--;
 					wanted = "carry";
+				}
+				if (panicTicks > 0) {
+					panicTicks--;
+					wanted = "panic";
 				}
 			}
 			case DELIVER_OUT -> {
@@ -161,15 +164,8 @@ final class Courier {
 				}
 			}
 			case PANIC -> {
-				wanted = "panic";
-				double zig = Math.sin(stateTicks * 0.6) * 1.2;
-				Vec3 side = new Vec3(-fleeDir.z, 0, fleeDir.x);
-				Vec3 target = owner.position().add(fleeDir.scale(5 + stateTicks * 0.04)).add(side.scale(zig)).add(0, 2.2, 0);
-				pos = pos.add(target.subtract(pos).scale(0.2));
-				yaw += 25;
-				if (stateTicks >= PANIC_TICKS) {
-					setState(State.FOLLOW);
-				}
+				// состояние больше не используется: испуг теперь только лицо в FOLLOW
+				setState(State.FOLLOW);
 			}
 			case DEAD -> {
 				wanted = "dead";
@@ -216,6 +212,7 @@ final class Courier {
 
 	private void setState(State s) {
 		if (s != State.FOLLOW) {
+			panicTicks = 0;
 			walking = false;
 			hopHeight = 0;
 			groundBase = Double.NaN;
